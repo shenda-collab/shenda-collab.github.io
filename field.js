@@ -126,7 +126,7 @@ const FIELD = (() => {
           const j = J[i], q = act[j], a = j * 1.0472 + u * 7.2 + t * .24, m = amp * thin(u) * (.62 + .38 * Math.cos(u * 6.2832 * 1.5 + .6));
           o.x = u * span - 80; o.y = at(u) + Math.sin(a) * m + off[i]; o.z = Math.cos(a) * m * 1.5 + ofz[i]; o.r = rad[i] * (.72 + .68 * q); o.c = j; o.d = q > .5 ? .8 + .2 * q : .1 + .4 * (o.z / amp / 3 + .5); },
         d3: { cx: W / 2, cy: H * .56, D: Math.max(W, H) * 1.2, z0: -amp * 1.6, z1: amp * 1.6, turn: .35 } }; },
-    /* What the six have in common: a wall of even gray dots where one place matters. Dots grow and take color only there, and the place
+    /* What the five products have in common: a wall of even gray dots where one place matters. Dots grow and take color only there, and the place
        moves down the three lines in turn: color with a meaning, a clear first, big enough to read from afar */
     signal: () => {
       const A = () => new Float32Array(N), gx = A(), gy = A(), gap = phone ? 17 : Math.max(20, Math.min(30, W / 60)), x0 = phone ? gap / 2 : W * .56, cols = Math.ceil((W - x0) / gap) + 1, top = phone ? 74 : -gap * 3, rows = Math.ceil(((phone ? H * .55 : H + gap * 3) - top) / gap), M = Math.min(N, cols * rows), R = phone ? 92 : Math.min(W * .15, H * .27), ord = [...Array(M).keys()];

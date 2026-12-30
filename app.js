@@ -2,7 +2,7 @@
 (function () {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const html = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const PAGES = ['nurses', 'clarity', 'app', 'office', 'galaxy', 'bed'], NAMES = { clarity: 'Clarity', app: 'WanCare', nurses: 'Nurses’ Station', office: 'Virtual Office', galaxy: 'Galaxy', bed: 'Bed Watch' };
+  const PAGES = ['nurses', 'clarity', 'app', 'office', 'bed', 'galaxy'], NAMES = { clarity: 'Clarity', app: 'WanCare', nurses: 'Nurses’ Station', office: 'Virtual Office', galaxy: 'Galaxy', bed: 'Bed Watch' };
   const SPOTS = { top: 0, home: 0, about: 'about', work: 'work', contact: 'contact' };
   let page = null, homeY = null;                                                                  // homeY: where the front page was left, so going back lands in the same place
 
