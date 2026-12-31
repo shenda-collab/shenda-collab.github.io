@@ -260,13 +260,6 @@
   });
 
   /* ---------- the bar gets a soft backing once the page moves ---------- */
-  /* the halos on the glass move a few pixels against the pointer, and the light on it more, while the words stand still: that is what gives the sheet its depth */
-  const glass = $('#glass');
-  if (glass && !calm && matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    let tx = 0, ty = 0, x = 0, y = 0, run = 0;
-    const step = () => { x += (tx - x) * .07; y += (ty - y) * .07; const more = Math.abs(tx - x) + Math.abs(ty - y) > .04; glass.style.setProperty('--gx', x.toFixed(2) + 'px'); glass.style.setProperty('--gy', y.toFixed(2) + 'px'); run = more ? requestAnimationFrame(step) : 0; };
-    addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; tx = (.5 - e.clientX / innerWidth) * 9; ty = (.5 - e.clientY / innerHeight) * 7; if (!run) run = requestAnimationFrame(step); }, { passive: true });
-  }
   const bar = $('.bar'); let ticking = false;
   addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; bar.classList.toggle('up', scrollY > 24); }); }, { passive: true });
 

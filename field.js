@@ -25,7 +25,32 @@ const FIELD = (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const trail = document.getElementById('trail'), tc = trail.getContext('2d'), fxc = document.getElementById('dots'), dc = fxc.getContext('2d');
   const glow = document.createElement('canvas'), gc = glow.getContext('2d'), soft = document.createElement('canvas'), sc2 = soft.getContext('2d'); glow.id = 'glow'; glow.setAttribute('aria-hidden', 'true'); fxc.before(glow); let GQ = 4, gn = 0;   // the glow is redrawn every second time: it is too soft for that to show
-  const frost = document.getElementById('frost'), fz = frost && frost.getContext('2d'), thru = document.createElement('canvas'), tz = thru.getContext('2d'); let FQ = 4, fzn = 0; const FROST = [[0, 0], [1.15, .5], [-.5, 1.15], [-1.15, -.5], [.5, -1.15]];   // the dots as seen through the glass, a quarter of the size: enlarged, they are soft
+  /* the frosted glass. All of it is painted on one small canvas that the page enlarges, so the browser has a single layer to lay over the dots: a thin milky coat; the dots once more, shrunk and spread (enlarged, they are soft halos); the tone of the sheet, lighter toward its rim; and a band of light. It is painted in the same step as the dots, so the halos never trail behind them */
+  const frost = document.getElementById('frost'), fz = frost && frost.getContext('2d'), thru = document.createElement('canvas'), tz = thru.getContext('2d'), SPREAD = [[0, 0], [1.15, .5], [-.5, 1.15], [-1.15, -.5], [.5, -1.15]];
+  const HALO = [];   // the dots of this step, by color: x, y, size, one after another
+  let FQ = 4, sheets = null, gx = 0, gy = 0, gtx = 0, gty = 0;
+  if (frost && !calm && matchMedia('(hover:hover) and (pointer:fine)').matches) addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') { gtx = (.5 - e.clientX / innerWidth) * 9; gty = (.5 - e.clientY / innerHeight) * 7; } }, { passive: true });
+  function sheet(night) {   // the tone of the glass, painted once for each look
+    const w = frost.width, h = frost.height, o = document.createElement('canvas'), g = o.getContext('2d'), ink = night ? '176,240,230' : '255,255,255', k = night ? .3 : 1; o.width = w; o.height = h;
+    const L = (x0, y0, x1, y1, s) => { const q = g.createLinearGradient(x0, y0, x1, y1); s.forEach(([p, al]) => q.addColorStop(p, 'rgba(' + ink + ',' + (al * k).toFixed(3) + ')')); g.fillStyle = q; g.fillRect(0, 0, w, h); };
+    L(0, 0, w, h, [[0, .24], [.34, .04], [.62, .01], [1, .15]]);
+    const r = Math.min(70 / FQ, w * .12); L(0, 0, r, 0, [[0, .16], [1, 0]]); L(w, 0, w - r, 0, [[0, .16], [1, 0]]); L(0, 0, 0, r, [[0, .16], [1, 0]]); L(0, h, 0, h - r, [[0, .16], [1, 0]]);
+    return o;
+  }
+  function paintGlass(s, t, dt) {
+    const w = frost.width, h = frost.height, k1 = 1 / FQ, strong = dark ? .62 : s.kind === 'hero' ? 1.15 : s.live ? .8 : .6;
+    // the dots once more, small. A tiny one is drawn as a square, which costs next to nothing and looks the same once it is spread
+    tz.setTransform(1, 0, 0, 1, 0, 0); tz.clearRect(0, 0, w, h);
+    HALO.forEach((L, key) => { if (!L || !L.n) return; const c = key % 8, l = (key / 8 | 0) % 4, st = key / 32 | 0; tz.fillStyle = LAYERS[st][l][c]; let big = false;
+      for (let q = 0; q < L.n; q += 3) { const r = L[q + 2] * k1; if (r > 1.6) { if (!big) { tz.beginPath(); big = true; } const x = L[q] * k1, y = L[q + 1] * k1; tz.moveTo(x + r, y); tz.arc(x, y, r, 0, 6.2832); } else { const d = r * 1.772; tz.fillRect(L[q] * k1 - d / 2, L[q + 1] * k1 - d / 2, d, d); } }
+      if (big) tz.fill(); L.n = 0; });
+    for (const b of flies) if (b.box) { const [x, y, r] = b.box; tz.drawImage(fxc, (x - r) * DPR, (y - r) * DPR, 2 * r * DPR, 2 * r * DPR, (x - r) * k1, (y - r) * k1, 2 * r * k1, 2 * r * k1); }
+    gx += (gtx - gx) * Math.min(1, .07 * dt); gy += (gty - gy) * Math.min(1, .07 * dt); const ox = gx * k1, oy = gy * k1;   // the halos lie on the glass and the dots behind it: they part a little as the pointer moves
+    fz.globalCompositeOperation = 'source-over'; fz.globalAlpha = 1; fz.clearRect(0, 0, w, h); fz.globalCompositeOperation = 'lighter'; fz.globalAlpha = strong / SPREAD.length; for (const [x, y] of SPREAD) fz.drawImage(thru, x + ox, y + oy);
+    fz.globalCompositeOperation = 'destination-over'; fz.globalAlpha = phone ? .16 : .22; fz.fillStyle = BG; fz.fillRect(0, 0, w, h); fz.globalCompositeOperation = 'source-over';   // the milk of the glass, under the halos: a thin coat, so most of each dot comes through
+    if (!sheets) sheets = [sheet(false), sheet(true)]; const n = Math.min(1, (t - flipAt) / .7), night = dark ? n : 1 - n; if (night < 1) { fz.globalAlpha = 1 - night; fz.drawImage(sheets[0], 0, 0); } if (night > 0) { fz.globalAlpha = night; fz.drawImage(sheets[1], 0, 0); }
+    const bw = h * .42, at = w * .5 - gx * 34 * k1, q = fz.createLinearGradient(at - bw, 0, at + bw, bw * .8), al = dark ? .035 : .2; [[0, 0], [.36, al], [.6, al * .15], [.74, al * .65], [1, 0]].forEach(([p, v]) => q.addColorStop(p, 'rgba(255,255,255,' + v.toFixed(3) + ')')); fz.globalAlpha = 1; fz.fillStyle = q; fz.fillRect(0, 0, w, h);
+  }
   let W = 0, H = 0, DPR = 1, phone = false, N = 0, RK = 1;   // RK: how big the portrait is against its size in a 1024 x 768 window; everything drawn around the pointer and the butterflies scale with it, so any screen looks like that one
   let X, Y, PX, PY, VX, VY, HX, HY, HR, RC, F, REL, TCH, CI, COL, ON, DEP, J1, J2, F1, F2;
   let cur = null, curShape = null, simT = 0, lastMorph = -99, poke = 0, lastOff = 0, alpha = 1;
@@ -242,7 +267,6 @@ const FIELD = (() => {
     ];   // the hind wings follow a little behind
   })();
   const LX = -.36, LY = -.56, LZ = .75, CAM = 7;   // light from the upper left; the camera 7 wing lengths away
-  const fore = document.createElement('canvas'), fo = fore.getContext('2d'); let fc = dc; fore.id = 'fore'; fore.width = 0; fore.setAttribute('aria-hidden', 'true'); (document.getElementById('glass') || fxc).after(fore);   // as large as the window only while they fly
   function flyModel(f, x, y, ang, bank, sc, th, ghost) {
     const ch = Math.cos(ang), sh = Math.sin(ang), cp = Math.cos(.55), sp = Math.sin(.55), cb = Math.cos(bank), sb = Math.sin(bank);
     // model to screen: bank about the body, pitch the head away from the viewer, turn to the heading. z comes toward the viewer
@@ -251,7 +275,7 @@ const FIELD = (() => {
     const c3 = f.c3 || (f.c3 = f.rgb.split(',').map(Number)), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), pale = f.pale || (f.pale = mix(c3, [235, 255, 250], .7)), cool = f.cool || (f.cool = mix(c3, [120, 190, 255], .45));
     const ink = (c, a) => 'rgba(' + c.join(',') + ',' + a.toFixed(3) + ')';
     const lit = (n) => .5 + .5 * Math.abs(n[0] * LX + n[1] * LY + n[2] * LZ);   // how much light this part of the wing throws back
-    const path = (P, close) => { fc.beginPath(); for (let i = 0; i < P.length; i++) i ? fc.lineTo(P[i][0], P[i][1]) : fc.moveTo(P[i][0], P[i][1]); if (close) fc.closePath(); };
+    const path = (P, close) => { dc.beginPath(); for (let i = 0; i < P.length; i++) i ? dc.lineTo(P[i][0], P[i][1]) : dc.moveTo(P[i][0], P[i][1]); if (close) dc.closePath(); };
     const parts = [];
     for (const w of WINGS) {
       // the bend: the farther out, the later the wing follows, so it curls against the beat. Summed up from the body outward
@@ -264,33 +288,33 @@ const FIELD = (() => {
       }
     }
     parts.sort((p, q) => p.z - q.z);   // far wings first
-    const o = put(rot(0, -.02, .04)), al = fc.globalAlpha;
+    const o = put(rot(0, -.02, .04)), al = dc.globalAlpha;
     for (const q of parts) {
-      path(q.pp, true); if (ghost) { fc.fillStyle = ink(c3, .07); fc.fill(); continue; }
+      path(q.pp, true); if (ghost) { dc.fillStyle = ink(c3, .07); dc.fill(); continue; }
       const [bx, by, bw, bh] = q.box; if (bw < 1 && bh < 1) continue;
-      fc.save(); fc.clip();
-      if (true) { const m = .13, k = trail.width / W; fc.drawImage(trail, (bx + bw * m) * k, (by + bh * m) * k, Math.max(1, bw * (1 - 2 * m) * k), Math.max(1, bh * (1 - 2 * m) * k), bx, by, bw, bh); }   // the glass is a weak lens: what is behind it looks larger
-      let g = fc.createLinearGradient(q.r[0], q.r[1], q.t[0] + .01, q.t[1]); g.addColorStop(0, ink(c3, .32 * q.l)); g.addColorStop(.5, ink(c3, .2 * q.l)); g.addColorStop(1, ink(cool, .36 * q.l)); fc.fillStyle = g; fc.fill();
+      dc.save(); dc.clip();
+      if (true) { const m = .13, k = trail.width / W; dc.drawImage(trail, (bx + bw * m) * k, (by + bh * m) * k, Math.max(1, bw * (1 - 2 * m) * k), Math.max(1, bh * (1 - 2 * m) * k), bx, by, bw, bh); }   // the glass is a weak lens: what is behind it looks larger
+      let g = dc.createLinearGradient(q.r[0], q.r[1], q.t[0] + .01, q.t[1]); g.addColorStop(0, ink(c3, .32 * q.l)); g.addColorStop(.5, ink(c3, .2 * q.l)); g.addColorStop(1, ink(cool, .36 * q.l)); dc.fillStyle = g; dc.fill();
       // the sheen: one wide soft band that slides over the wing as it tilts
-      const at = .5 + q.tilt * .55, dx = q.t[0] - q.r[0], dy = q.t[1] - q.r[1]; g = fc.createLinearGradient(q.r[0] - dy * .35, q.r[1] + dx * .35, q.t[0] + dy * .1, q.t[1] - dx * .1);
-      for (const [d, a] of [[-.34, 0], [-.14, .14], [-.02, .38], [.03, .38], [.13, .14], [.32, 0]]) g.addColorStop(Math.min(1, Math.max(0, at + d)), 'rgba(240,255,252,' + (a * q.l).toFixed(3) + ')'); fc.fillStyle = g; fc.fill();
+      const at = .5 + q.tilt * .55, dx = q.t[0] - q.r[0], dy = q.t[1] - q.r[1]; g = dc.createLinearGradient(q.r[0] - dy * .35, q.r[1] + dx * .35, q.t[0] + dy * .1, q.t[1] - dx * .1);
+      for (const [d, a] of [[-.34, 0], [-.14, .14], [-.02, .38], [.03, .38], [.13, .14], [.32, 0]]) g.addColorStop(Math.min(1, Math.max(0, at + d)), 'rgba(240,255,252,' + (a * q.l).toFixed(3) + ')'); dc.fillStyle = g; dc.fill();
       // the light from the middle, carried through the glass
-      g = fc.createRadialGradient(o[0], o[1], 0, o[0], o[1], sc * 1.05); g.addColorStop(0, ink(pale, .12)); g.addColorStop(.16, ink(pale, .3)); g.addColorStop(.32, ink(c3, .32)); g.addColorStop(1, ink(c3, 0)); fc.fillStyle = g; fc.fill();
-      fc.restore();
+      g = dc.createRadialGradient(o[0], o[1], 0, o[0], o[1], sc * 1.05); g.addColorStop(0, ink(pale, .12)); g.addColorStop(.16, ink(pale, .3)); g.addColorStop(.32, ink(c3, .32)); g.addColorStop(1, ink(c3, 0)); dc.fillStyle = g; dc.fill();
+      dc.restore();
       // the edge is thicker glass: a few rings laid over each other, each narrower than the last. It is brighter on the side that faces the light
       let mx = 0, my = 0; for (const p of q.pp) { mx += p[0]; my += p[1]; } mx /= q.pp.length; my /= q.pp.length;
-      g = fc.createLinearGradient(bx, by, bx + bw * .8, by + bh); g.addColorStop(0, ink(pale, .17)); g.addColorStop(.5, ink(pale, .06)); g.addColorStop(1, ink(cool, .12)); fc.fillStyle = g;
-      const big = sc > 40; fc.globalAlpha = al * (big ? .62 : 1.45);
-      for (const k of big ? [.52, .6, .68, .75, .82, .88, .93, .965] : [.62, .78, .9]) { path(q.pp, true); q.pp.forEach((p, i) => { const X = mx + (p[0] - mx) * k, Y = my + (p[1] - my) * k; i ? fc.lineTo(X, Y) : fc.moveTo(X, Y); }); fc.closePath(); fc.fill('evenodd'); }
-      fc.globalAlpha = al;
+      g = dc.createLinearGradient(bx, by, bx + bw * .8, by + bh); g.addColorStop(0, ink(pale, .17)); g.addColorStop(.5, ink(pale, .06)); g.addColorStop(1, ink(cool, .12)); dc.fillStyle = g;
+      const big = sc > 40; dc.globalAlpha = al * (big ? .62 : 1.45);
+      for (const k of big ? [.52, .6, .68, .75, .82, .88, .93, .965] : [.62, .78, .9]) { path(q.pp, true); q.pp.forEach((p, i) => { const X = mx + (p[0] - mx) * k, Y = my + (p[1] - my) * k; i ? dc.lineTo(X, Y) : dc.moveTo(X, Y); }); dc.closePath(); dc.fill('evenodd'); }
+      dc.globalAlpha = al;
     }
     if (!ghost) {   // the point of light, on top of everything
-      fc.globalCompositeOperation = 'lighter'; const R = sc * .8; let g = fc.createRadialGradient(o[0], o[1], 0, o[0], o[1], R);
-      g.addColorStop(0, ink(pale, 1)); g.addColorStop(.1, ink(pale, .95)); g.addColorStop(.18, ink(pale, .5)); g.addColorStop(.32, ink(c3, .26)); g.addColorStop(.6, ink(c3, .07)); g.addColorStop(1, ink(c3, 0)); fc.fillStyle = g; fc.fillRect(o[0] - R, o[1] - R, 2 * R, 2 * R);
-      fc.fillStyle = '#fff'; fc.beginPath(); fc.arc(o[0], o[1], Math.max(1.2, .07 * sc), 0, 6.2832); fc.fill(); fc.globalCompositeOperation = 'source-over';
+      dc.globalCompositeOperation = 'lighter'; const R = sc * .8; let g = dc.createRadialGradient(o[0], o[1], 0, o[0], o[1], R);
+      g.addColorStop(0, ink(pale, 1)); g.addColorStop(.1, ink(pale, .95)); g.addColorStop(.18, ink(pale, .5)); g.addColorStop(.32, ink(c3, .26)); g.addColorStop(.6, ink(c3, .07)); g.addColorStop(1, ink(c3, 0)); dc.fillStyle = g; dc.fillRect(o[0] - R, o[1] - R, 2 * R, 2 * R);
+      dc.fillStyle = '#fff'; dc.beginPath(); dc.arc(o[0], o[1], Math.max(1.2, .07 * sc), 0, 6.2832); dc.fill(); dc.globalCompositeOperation = 'source-over';
     }
   }
-  function drawFlies(front) { fc = front ? fo : dc; if (front) { if (!fore.width) { fore.width = W * DPR; fore.height = H * DPR; fore.style.display = 'block'; } fo.setTransform(DPR, 0, 0, DPR, 0, 0); fo.clearRect(0, 0, W, H); }
+  function drawFlies(front) {
     for (let j = flies.length - 1; j >= 0; j--) {
       const f = flies[j], u = (simT - f.t0) / f.dur; if (u < 0) continue; if (u > 1) { if (front) flies.splice(j, 1); continue; }
       const eo = .8 * (1 - Math.pow(1 - u, 3)) + .2 * u;   // thrown out fast, then a slow drift that still carries it off the screen
@@ -301,10 +325,11 @@ const FIELD = (() => {
       const vx = 2 * a * (cx - f.x0) + 2 * eo * (ex - cx), vy = 2 * a * (cy - f.y0) + 2 * eo * (ey - cy);
       const ax = 2 * (ex - 2 * cx + f.x0), ay = 2 * (ey - 2 * cy + f.y0), bank = Math.max(-.7, Math.min(.7, (vx * ay - vy * ax) / (vx * vx + vy * vy + 1e-6) * .5));   // leans into the turn
       const sc = phone ? 13 : 21 * RK, th = simT * 6.2832 * 2 * f.flap * (1 - u * .3) + f.ph, ang = Math.atan2(vy, vx) + 1.5708;   // about 23 beats a second, as fast as a 60 Hz screen shows cleanly
-      fc.save(); fc.globalAlpha = Math.max(0, Math.min(1, u / .05, (1 - u) / .12));
+      dc.save(); dc.globalAlpha = Math.max(0, Math.min(1, u / .05, (1 - u) / .12));
       flyModel(f, x, y, ang, bank, sc, th - 1.3, true);   // a quarter beat behind, faint: the blur of fast wings
       flyModel(f, x, y, ang, bank, sc, th, false);
-      fc.restore();
+      f.box = [x, y, sc * 1.9];   // where the glass has to look for it
+      dc.restore();
     }
   }
   function burst(bx, by) {
@@ -386,16 +411,12 @@ const FIELD = (() => {
       if (sj > .15) { cx += Math.sin(w * F1[i] + J1[i]) * sj + Math.sin(w * F2[i] * 1.7 + J2[i]) * sj * .4; cy += Math.cos(w * F2[i] + J2[i]) * sj + Math.cos(w * F1[i] * 1.9 + J1[i]) * sj * .4; }
       if (cy < -20 || cy > H + 20) continue;
       const st = TK > 0 ? Math.round(Math.min(1, Math.max(0, TK * 1.4 - Math.hypot(cx - PXk, cy - PYk) / DIAG * .55)) * STEPS) : 0, key = (st * 4 + Math.min(3, DEP[i] * 4 | 0)) * 8 + COL[i];   // the change spreads out from the finger
-      const p = fills[key] || (fills[key] = new Path2D()); p.moveTo(cx + rad, cy); p.arc(cx, cy, rad, 0, 6.2832); }
+      const p = fills[key] || (fills[key] = new Path2D()); p.moveTo(cx + rad, cy); p.arc(cx, cy, rad, 0, 6.2832); if (frost) { const L = HALO[key] || (HALO[key] = Object.assign([], { n: 0 })); L[L.n++] = cx; L[L.n++] = cy; L[L.n++] = rad; } }
     if (dark && (gn ^= 1)) { sc2.setTransform(1, 0, 0, 1, 0, 0); sc2.clearRect(0, 0, soft.width, soft.height); sc2.setTransform(1 / GQ, 0, 0, 1 / GQ, 0, 0); sc2.fillStyle = 'rgb(70,230,210)'; fills.forEach((p) => p && sc2.fill(p));
       gc.clearRect(0, 0, glow.width, glow.height); gc.globalCompositeOperation = 'lighter'; gc.globalAlpha = .145; for (const [gx, gy] of TAPS) gc.drawImage(soft, gx, gy); }
     fills.forEach((p, key) => { if (!p) return; const c = key % 8, l = (key / 8 | 0) % 4, st = key / 32 | 0; dc.fillStyle = LAYERS[st][l][c]; dc.fill(p); });
-    if (frost && (fzn ^= 1)) { const w = frost.width, h = frost.height;   // every other picture is enough for something this soft. What shows through the glass: the trails, the glow, and every dot twice, so the soft colors stay full. Small dots on the light page lose the most, so they are laid on like ink
-      tz.setTransform(1, 0, 0, 1, 0, 0); if (wiped) { tz.fillStyle = BG; tz.fillRect(0, 0, w, h); } else tz.drawImage(trail, 0, 0, W / FQ, H / FQ); if (dark) tz.drawImage(glow, 0, 0, glow.width * GQ / FQ, glow.height * GQ / FQ);
-      if (flies.length) tz.drawImage(fxc, 0, 0, W / FQ, H / FQ);
-      else { const deep = dark ? 0 : s.kind === 'hero' ? 2 : s.live ? 1 : 0; tz.setTransform(1 / FQ, 0, 0, 1 / FQ, 0, 0); fills.forEach((p, key) => { if (!p) return; const c = key % 8, l = (key / 8 | 0) % 4, st = key / 32 | 0; tz.fillStyle = LAYERS[st][l][c]; tz.fill(p); if (deep) tz.globalCompositeOperation = 'multiply'; for (let k = deep || 1; k > 0; k--) tz.fill(p); if (deep) tz.globalCompositeOperation = 'source-over'; }); }
-      FROST.forEach(([x, y], k) => { fz.globalAlpha = 1 / (k + 1); fz.drawImage(thru, x, y, w, h); }); fz.globalAlpha = 1; }
-    if (flies.length) drawFlies(true); else if (fore.width) { fore.width = 0; fore.style.display = 'none'; }
+    if (flies.length) drawFlies(true);   // in front of the dots, and like them behind the glass
+    if (frost) paintGlass(s, t, dt);
     const ringInk = dark ? '230,243,241' : '11,11,12';
     if (ptr) { const tip = !mouse.touch && (mouse.down || (near && mouse.on)), pr = mouse.down && !calm ? 1 - Math.pow(1 - TK, 3) : 0;   // the words show over the dots; the arc runs fast, then slows into the end; the arc inside them fills as you hold
       if (tip !== ptrTip) { ptrTip = tip; ptr.classList.toggle('tip', tip); }
@@ -442,7 +463,7 @@ const FIELD = (() => {
   function size() {
     DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; phone = W <= 760; RK = phone ? 1 : Math.max(.6, Math.min(W * .64 / PW, H * .92 / PH) / Math.min(1024 * .64 / PW, 768 * .92 / PH)); html.style.setProperty('--rk', RK.toFixed(3));
     for (const c of [trail, fxc]) { c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px'; }
-    if (frost) { FQ = phone ? 3 : 4; for (const c of [frost, thru]) { c.width = Math.ceil(W / FQ); c.height = Math.ceil(H / FQ); } frost.style.width = frost.width * FQ + 'px'; frost.style.height = frost.height * FQ + 'px'; tz.imageSmoothingQuality = 'medium'; }
+    if (frost) { FQ = phone ? 3 : 4; for (const c of [frost, thru]) { c.width = Math.ceil(W / FQ); c.height = Math.ceil(H / FQ); } frost.style.width = frost.width * FQ + 'px'; frost.style.height = frost.height * FQ + 'px'; tz.imageSmoothingQuality = 'medium'; sheets = null; }
     GQ = Math.max(3, 4 * RK); for (const c of [glow, soft]) { c.width = Math.ceil(W / GQ); c.height = Math.ceil(H / GQ); } glow.style.width = glow.width * GQ + 'px'; glow.style.height = glow.height * GQ + 'px';
     tc.setTransform(DPR, 0, 0, DPR, 0, 0); dc.setTransform(DPR, 0, 0, DPR, 0, 0); tc.fillStyle = BG; tc.fillRect(0, 0, W, H);
   }
