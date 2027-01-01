@@ -5,47 +5,46 @@
 <title>Da Shen portfolio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Da Shen, UI/UX designer. Five products and a visual concept for WanPanel, a medical AI company.">
-<meta name="theme-color" content="#eff1f4">
+<meta name="theme-color" content="#eaebf0">
 <script>try{if(localStorage.getItem("ds-look")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
-<link rel="stylesheet" href="site.css?v=d2fbef7e">
+<link rel="stylesheet" href="site.css?v=71980a5d">
 <link rel="stylesheet" href="office.css?v=51a25b1a">
 </head>
 <body>
-<canvas id="trail" aria-hidden="true"></canvas><canvas id="dots" aria-hidden="true"></canvas><div id="glass" aria-hidden="true"><canvas id="frost"></canvas></div>
+<canvas id="metal" aria-hidden="true"></canvas>
 
 <header class="bar">
-  <a class="me" href="#top">Da Shen</a>
-  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="mailto:shenda0630@gmail.com">Email</a></nav>
+  <a class="me" href="#top" aria-label="Da Shen, back to the first screen"><svg viewBox="0 0 118 50" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H46.5L59 11V34L43 50H0ZM9.5 9.5V40.5H39L49.5 30V15.5L43 9.5Z"/><path d="M78 0H118V9.5H80.5L71 20H61.5ZM69.500 20H118V35.500L104.500 50H63.500V40.500H100.500L109 29.700H64.500Z"/></svg></a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="mailto:shenda0630@gmail.com">Email<svg class="ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M3.5 2H10v6.5"/></svg></a></nav>
 </header>
 
-<!-- ============ the front page ============ -->
+<!-- ============ the front page. data-metal names the shape the metal takes on that screen ============ -->
 <main class="page on" id="home" data-page="home">
-  <section class="hero" data-shape="hero">
+  <section class="hero" data-metal="body">
     <h1 class="who"><span class="nm"><i>Da Shen</i></span><span class="sr">, </span><span class="job"><i>UI/UX designer</i></span></h1>
-    <p class="tag">I make crowded screens quick to read.</p>
-    <p class="cue" aria-hidden="true">Scroll</p>
+    <p class="tag" data-over>I make crowded screens quick to read.</p>
+    <a class="cue" href="#work">Selected work<svg class="ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1.5 6.5 6 11l4.5-4.5"/></svg></a>
   </section>
 
-  <section class="side poster hi" id="about" data-shape="ball">
-    <h2 class="mega"><span>Hi, I’m</span> <span>Da Shen.</span></h2>
-    <div class="cols">
+  <section class="poster hi" id="about" data-metal="ring">
+    <h2 class="xl"><span>Hi, I’m</span> <span>Da Shen.</span></h2>
+    <div class="hi-b" data-over>
       <p>I’m a bilingual UI/UX designer with a B.A. in Media Studies. I have independently designed five healthcare and enterprise products, two of them launched redesigns, plus one visual concept.</p>
       <p>I combine interaction design, reusable design systems, visual craft and AI-assisted React implementation to bridge design and development.</p>
+      <dl class="facts"><div><dt>Experience</dt><dd>WanPanel, sole UI/UX designer, Oct to Dec 2026</dd></div><div><dt>Education</dt><dd>University of Oregon, B.A. in Media Studies, 2026</dd></div><div><dt>Languages</dt><dd>Mandarin Chinese and English</dd></div></dl>
+      <a class="btn" href="mailto:shenda0630@gmail.com">Email me</a>
     </div>
-    <dl class="facts"><div><dt>Experience</dt><dd>WanPanel, sole UI/UX designer, Oct to Dec 2026</dd></div><div><dt>Education</dt><dd>University of Oregon, B.A. in Media Studies, 2026</dd></div><div><dt>Languages</dt><dd>Mandarin Chinese and English</dd></div></dl>
-    <a class="btn" href="mailto:shenda0630@gmail.com">Email me</a>
   </section>
 
-  <section class="side poster five" data-shape="five">
-    <p class="num" aria-hidden="true">5</p>
+  <section class="poster five" data-metal="swirl">
     <div class="col">
-      <h2><span class="sr">Five </span>products, three from a blank page.</h2>
+      <h2>Five products, three from a blank page.</h2>
       <p>I was the only UI/UX designer at WanPanel, a medical AI startup. Clarity and Virtual Office are redesigns, and both have launched. Galaxy is a visual concept.</p>
     </div>
-    <ul class="idx" aria-label="All six projects"><li><a href="#nurses"><b>Nurses’ Station</b><span>In testing</span></a></li><li><a href="#clarity"><b>Clarity</b><span>Redesign, launched</span></a></li><li><a href="#app"><b>WanCare</b><span>In development</span></a></li><li><a href="#office"><b>Virtual Office</b><span>Redesign, internal</span></a></li><li><a href="#bed"><b>Bed Watch</b><span>Experimental</span></a></li><li><a href="#galaxy"><b>Galaxy</b><span>Visual concept</span></a></li></ul>
+    <ul class="idx" data-over aria-label="All six projects"><li><a href="#nurses"><b>Nurses’ Station</b><span>In testing</span></a></li><li><a href="#clarity"><b>Clarity</b><span>Redesign, launched</span></a></li><li><a href="#app"><b>WanCare</b><span>In development</span></a></li><li><a href="#office"><b>Virtual Office</b><span>Redesign, internal</span></a></li><li><a href="#bed"><b>Bed Watch</b><span>Experimental</span></a></li><li><a href="#galaxy"><b>Galaxy</b><span>Visual concept</span></a></li></ul>
   </section>
 
-  <section class="work" id="work" data-shape="rope">
+  <section class="work" id="work" data-metal="wave">
     <div class="fw-head"><h2>Selected work</h2><p>Five products and a visual concept, all from 2026. The first two go deepest.</p></div>
     <div class="fan" role="group" aria-label="Six projects">
       <a href="#nurses" aria-label="Nurses’ Station, project 1 of 6"><span class="pv pv-n" aria-hidden="true"><span class="n-c"><b>No SOS</b><em>Last SOS 0 min ago</em></span><span class="n-t n-a"><span class="n-u"><b>305-A</b><strong>SOS · <span class="n-r"><i>0:08<br>0:09<br>0:10<br>0:11<br>0:12</i></span></strong></span><span class="n-d"><span class="n-q"><b>Not answered yet</b><em>E.B. · answer on your phone</em></span><span class="n-y"><b>Nurse Ito is on the way</b><em>answered in 0:12</em></span></span><span class="n-k"><b>305-A</b></span></span><span class="n-t n-b"><span class="n-u"><b>311-B</b><strong>SOS · <span class="n-r"><i>0:00<br>0:01<br>0:02<br>0:03<br>0:04</i></span></strong></span><span class="n-d"><span class="n-q"><b>Not answered yet</b><em>R.M. · answer on your phone</em></span><span class="n-y"><b>Nurse Hale is on the way</b><em>answered in 0:04</em></span></span></span></span></a>
@@ -55,8 +54,7 @@
       <a href="#bed" aria-label="Bed Watch, project 5 of 6"><span class="pv" aria-hidden="true"><video src="img/live-bed.mp4" poster="img/live-bed.webp" width="540" height="720" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1"></video></span></a>
       <a href="#galaxy" aria-label="Galaxy, project 6 of 6"><span class="pv" aria-hidden="true"><video src="img/live-galaxy.mp4" poster="img/live-galaxy.webp" width="480" height="640" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1"></video></span></a>
     </div>
-    <div class="fw-mid">
-      <button class="fw-go" type="button" data-d="-1" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+    <div class="fw-mid" data-over>
       <div class="fw-text" aria-live="polite">
         <a class="fw-t on" href="#nurses" tabindex="-1"><b>Nurses’ Station</b><span class="kind">In testing</span><span class="fw-say">A ward wall screen that shows each nurse which bed comes first.</span></a>
         <a class="fw-t" href="#clarity" tabindex="-1"><b>Clarity</b><span class="kind">Redesign, launched</span><span class="fw-say">A redesign for doctors: a clear order, without a new layout to learn. Confidential, so the words are covered.</span></a>
@@ -65,24 +63,23 @@
         <a class="fw-t" href="#bed" tabindex="-1"><b>Bed Watch</b><span class="kind">Experimental</span><span class="fw-say">A camera finds the patient’s skeleton, and a 3D patient takes the place of the video.</span></a>
         <a class="fw-t" href="#galaxy" tabindex="-1"><b>Galaxy</b><span class="kind">Visual concept</span><span class="fw-say">A looping concept for the LED screen at the company entrance, where four products are four stars.</span></a>
       </div>
-      <button class="fw-go" type="button" data-d="1" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      <div class="fw-ctl"><p class="fw-n"><span>01</span><i> / 06</i></p><button class="fw-go" type="button" data-d="-1" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button class="fw-go" type="button" data-d="1" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
     </div>
-    <div class="fw-bar"><span class="fw-n">01</span><div class="fw-dots" role="slider" tabindex="0" aria-label="Project" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-valuetext="Nurses’ Station"></div><span>06</span></div>
     <p class="note">Patient details, staff names, site names, case numbers and figures in the screens are sample data.</p>
   </section>
 
-  <section class="side poster rules3" data-shape="signal">
+  <section class="poster rules3" data-metal="knot">
     <h2 class="kick">What the five products have in common</h2>
-    <ol class="big">
+    <ol class="big" data-over>
       <li>Color only where it means something.</li>
       <li>A layout that already knows what comes first.</li>
       <li>A screen you can read from across the room.</li>
     </ol>
   </section>
 
-  <section class="side poster eng" data-shape="link">
-    <p class="kick">Working with engineers</p>
-    <h2>Engineers ship the final version, so the reasons have to travel with the design.</h2>
+  <section class="poster eng" data-metal="loop">
+    <div class="eng-t" data-over><p class="kick">Working with engineers</p>
+    <h2>Engineers ship the final version, so the reasons have to travel with the design.</h2></div>
     <div class="eng-r">
       <div><h3>What kept happening</h3><p>Engineers often added information on top of my designs, and the order that told people where to look first got lost.</p></div>
       <div><h3>What I do about it</h3><p>I talk it through with them. I explain why each thing sits where it does, and which information does not matter to the person using the screen.</p></div>
@@ -90,21 +87,25 @@
     </div>
   </section>
 
-  <section class="contact poster" id="contact" data-shape="frame">
-    <h2 class="mega">Get in touch</h2>
-    <a class="mail" data-frame href="mailto:shenda0630@gmail.com">shenda0630@gmail.com</a>
+  <section class="contact poster" id="contact" data-metal="none">
+    <h2 class="xl">Get in touch</h2>
+    <a class="mail" href="mailto:shenda0630@gmail.com">shenda0630@gmail.com</a>
     <footer class="foot"><span>© 2026 Da Shen</span><a href="#top">Back to the top</a></footer>
   </section>
 </main>
 
 <!-- ============ Clarity ============ -->
 <main class="page proj" data-page="clarity" hidden>
-  <section class="lead" data-shape="word:Clarity">
-    <h1 class="sr" tabindex="-1">Clarity</h1>
-    <div class="intro"><div><p class="lede">The redesign of a live product that hospital doctors and office staff use for most of their working day.</p><dl class="brief"><div><dt>The problem</dt><dd>The order of the information did not follow the way people work. They use it for most of the day, so every extra look or click adds up.</dd></div><div><dt>What I did</dt><dd>I put the information in the order the work needs, and kept the layout close to what people already knew, so there was little to learn again. It is confidential, so the words are covered and I cannot say exactly what it does.</dd></div></dl></div>
-      <dl class="facts"><div><dt>Role</dt><dd>Sole UI/UX designer</dd></div><div><dt>Timeline</dt><dd>About three months, from brief to handoff</dd></div><div><dt>Used by</dt><dd>Doctors and office staff inside the hospital</dd></div><div><dt>Status</dt><dd>Redesign, launched, under a confidentiality agreement</dd></div></dl></div>
+  <section class="lead" data-metal="clarity">
+    <h1 class="xl" tabindex="-1"><span>Clarity</span></h1>
+    <p class="lede">The redesign of a live product that hospital doctors and office staff use for most of their working day.</p>
+    <p class="stat mono">Redesign, launched</p>
   </section>
-  <div class="body" data-shape="drift">
+  <section class="intro">
+    <dl class="brief"><div><dt>The problem</dt><dd>The order of the information did not follow the way people work. They use it for most of the day, so every extra look or click adds up.</dd></div><div><dt>What I did</dt><dd>I put the information in the order the work needs, and kept the layout close to what people already knew, so there was little to learn again. It is confidential, so the words are covered and I cannot say exactly what it does.</dd></div></dl>
+    <dl class="facts"><div><dt>Role</dt><dd>Sole UI/UX designer</dd></div><div><dt>Timeline</dt><dd>About three months, from brief to handoff</dd></div><div><dt>Used by</dt><dd>Doctors and office staff inside the hospital</dd></div><div><dt>Status</dt><dd>Redesign, launched, under a confidentiality agreement</dd></div></dl>
+  </section>
+  <div class="body">
     <section class="two"><h2>A redesign with little to relearn</h2><p>Doctors care most about speed. A completely new layout would have slowed them down while they learned it, so I did not start over. I kept what they were used to, and spent the changes on the order of the information.</p></section>
     <section class="rules kept">
       <div><h2>What stayed</h2><p>The overall arrangement of the screen, so people still find things where they expect them.</p></div>
@@ -126,17 +127,21 @@
     <figure class="shot dn"><div><picture><source media="(max-width:860px)" srcset="img/c-day-m.webp" width="960" height="720"><img src="img/c-day.webp" width="1920" height="1200" loading="lazy" alt="The same kind of screen in its light theme, text covered."></picture><picture><source media="(max-width:860px)" srcset="img/c-dark-m.webp" width="960" height="720"><img src="img/c-dark.webp" width="1920" height="1200" loading="lazy" alt="The dark theme, text covered."></picture></div><figcaption><b>Light and dark.</b> The same screens in both themes.</figcaption></figure>
     <p class="note">Text is covered with random blocks. The chart and bars show made-up values.</p>
   </div>
-  <section class="next" data-shape="word:WanCare"><a href="#app"><span>Next project</span><b>WanCare</b></a></section>
+  <section class="next" data-metal="app"><a href="#app"><b class="xl"><span>WanCare</span></b><span>Next project</span></a></section>
 </main>
 
 <!-- ============ WanCare ============ -->
 <main class="page proj" data-page="app" hidden>
-  <section class="lead" data-shape="word:WanCare">
-    <h1 class="sr" tabindex="-1">WanCare</h1>
-    <div class="intro"><div><p class="lede">A phone app for patients after they leave the hospital, still in development.</p><dl class="brief"><div><dt>The problem</dt><dd>In the shop, patients choose between acupuncture needles that differ in small ways.</dd></div><div><dt>What I did</dt><dd>I designed the whole app. In the shop, one table compares the four types, and each diameter carries the color of its handle.</dd></div></dl></div>
-      <dl class="facts"><div><dt>Role</dt><dd>Sole UI/UX designer</dd></div><div><dt>Platform</dt><dd>iPhone</dd></div><div><dt>Status</dt><dd>In development</dd></div></dl></div>
+  <section class="lead" data-metal="app">
+    <h1 class="xl" tabindex="-1"><span>WanCare</span></h1>
+    <p class="lede">A phone app for patients after they leave the hospital, still in development.</p>
+    <p class="stat mono">In development</p>
   </section>
-  <div class="body" data-shape="drift">
+  <section class="intro">
+    <dl class="brief"><div><dt>The problem</dt><dd>In the shop, patients choose between acupuncture needles that differ in small ways.</dd></div><div><dt>What I did</dt><dd>I designed the whole app. In the shop, one table compares the four types, and each diameter carries the color of its handle.</dd></div></dl>
+    <dl class="facts"><div><dt>Role</dt><dd>Sole UI/UX designer</dd></div><div><dt>Platform</dt><dd>iPhone</dd></div><div><dt>Status</dt><dd>In development</dd></div></dl>
+  </section>
+  <div class="body">
     <div class="phones"><img src="img/app-book.webp" width="780" height="1688" loading="lazy" alt="Choosing a date and practitioner"><img src="img/app-home.webp" width="780" height="1688" loading="lazy" alt="Home screen with shortcuts to book, shop, membership and care"><img src="img/app-active.webp" width="780" height="1688" loading="lazy" alt="Membership screen with the current plan at the top and the other plans below"></div>
     <section class="close">
       <div class="close-t"><h2>A shop that explains itself</h2><p>There are four needle types, and they differ in small ways. One table answers which type is right for you, row by row: guide tube, handle, diameter, length, and what each type is good for. Below it, each type opens its own page.</p></div>
@@ -158,17 +163,21 @@
     </section>
     <p class="note">Prices and visit counts are placeholders. The patient is fictional.</p>
   </div>
-  <section class="next" data-shape="word:Virtual Office"><a href="#office"><span>Next project</span><b>Virtual Office</b></a></section>
+  <section class="next" data-metal="office"><a href="#office"><b class="xl"><span>Virtual</span> <span>Office</span></b><span>Next project</span></a></section>
 </main>
 
 <!-- ============ Nurses' Station ============ -->
 <main class="page proj" data-page="nurses" hidden>
-  <section class="lead" data-shape="word:Nurses’ Station">
-    <h1 class="sr" tabindex="-1">Nurses’ Station</h1>
-    <div class="intro"><div><p class="lede">Two screens that show a ward’s nurses which bed to go to first.</p><dl class="brief"><div><dt>The problem</dt><dd>Requests and SOS calls come from many beds, and there are not enough nurses to answer them all at once.</dd></div><div><dt>What I did</dt><dd>Patients ask from a screen beside the bed. The wall screen ranks what they ask by place, size and color, so nurses can read the order from across the room.</dd></div></dl></div>
-      <dl class="facts"><div><dt>Role</dt><dd>Sole UI/UX designer</dd></div><div><dt>Product</dt><dd>Bedside screen and ward wall screen, both 1920 × 1080</dd></div><div><dt>Used by</dt><dd>Patients, and nurses on the ward</dd></div><div><dt>Status</dt><dd>In testing</dd></div></dl></div>
+  <section class="lead" data-metal="nurses">
+    <h1 class="xl" tabindex="-1"><span>Nurses’</span> <span>Station</span></h1>
+    <p class="lede">Two screens that show a ward’s nurses which bed to go to first.</p>
+    <p class="stat mono">In testing</p>
   </section>
-  <div class="body" data-shape="drift">
+  <section class="intro">
+    <dl class="brief"><div><dt>The problem</dt><dd>Requests and SOS calls come from many beds, and there are not enough nurses to answer them all at once.</dd></div><div><dt>What I did</dt><dd>Patients ask from a screen beside the bed. The wall screen ranks what they ask by place, size and color, so nurses can read the order from across the room.</dd></div></dl>
+    <dl class="facts"><div><dt>Role</dt><dd>Sole UI/UX designer</dd></div><div><dt>Product</dt><dd>Bedside screen and ward wall screen, both 1920 × 1080</dd></div><div><dt>Used by</dt><dd>Patients, and nurses on the ward</dd></div><div><dt>Status</dt><dd>In testing</dd></div></dl>
+  </section>
+  <div class="body">
     <div class="tv"><div id="wall"></div></div>
     <div class="ctl"><button type="button" id="wplay" aria-label="Pause">Pause</button><p id="wname" aria-live="off"></p><div class="track" id="track"></div></div>
     <section class="two"><h2>A screen cannot add nurses</h2><p>Hospitals are badly short of nurses. What a screen can do is show each nurse which bed to go to first. Requests and SOS calls come from the bedside, where patients talk to an AI voice assistant to ask for things like water or to call for help, and they land here.</p></section>
@@ -196,17 +205,22 @@
     <section class="two"><h2>Built as a working sequence</h2><p>I designed every state and its timing in Figma. Both screens on this page are rebuilt in code from those files, and ward time runs faster than real time.</p></section>
     <p class="note">Patients, beds, nurses and requests are fictional.</p>
   </div>
-  <section class="next" data-shape="word:Clarity"><a href="#clarity"><span>Next project</span><b>Clarity</b></a></section>
+  <section class="next" data-metal="clarity"><a href="#clarity"><b class="xl"><span>Clarity</span></b><span>Next project</span></a></section>
 </main>
 
 <!-- ============ Virtual Office ============ -->
 <main class="page proj" data-page="office" hidden>
-  <section class="lead" data-shape="word:Virtual Office">
-    <h1 class="sr" tabindex="-1">Virtual Office</h1>
-    <div class="intro"><div><p class="lede">A communication tool for the WanPanel team, released and used inside the company.</p><dl class="brief"><div><dt>The problem</dt><dd>Chat, tasks and clocking in are three separate jobs that everyone does every day.</dd></div><div><dt>What I did</dt><dd>I redesigned the tool so all three sit in one office you can walk around, where everyone has a desk.</dd></div></dl><button type="button" class="btn" id="walk">Walk into the office</button></div>
-      <dl class="facts"><div><dt>Role</dt><dd>Sole UI/UX designer</dd></div><div><dt>Status</dt><dd>Redesign, released for internal use</dd></div><div><dt>Used by</dt><dd>The WanPanel team</dd></div><div><dt>Drawn with</dt><dd>Code on a 2D canvas, characters included</dd></div></dl></div>
+  <section class="lead" data-metal="office">
+    <h1 class="xl" tabindex="-1"><span>Virtual</span> <span>Office</span></h1>
+    <p class="lede">A communication tool for the WanPanel team, released and used inside the company.</p>
+    <p class="stat mono">Redesign, internal</p>
   </section>
-  <div class="body" data-shape="drift">
+  <section class="intro">
+    <dl class="brief"><div><dt>The problem</dt><dd>Chat, tasks and clocking in are three separate jobs that everyone does every day.</dd></div><div><dt>What I did</dt><dd>I redesigned the tool so all three sit in one office you can walk around, where everyone has a desk.</dd></div></dl>
+    <dl class="facts"><div><dt>Role</dt><dd>Sole UI/UX designer</dd></div><div><dt>Status</dt><dd>Redesign, released for internal use</dd></div><div><dt>Used by</dt><dd>The WanPanel team</dd></div><div><dt>Drawn with</dt><dd>Code on a 2D canvas, characters included</dd></div></dl>
+    <button type="button" class="btn" id="walk">Walk into the office</button>
+  </section>
+  <div class="body">
     <figure class="shot views">
       <div class="view-f" style="aspect-ratio:1.6"><img src="img/vo-beach.webp" width="1600" height="1000" loading="lazy" alt="The office on a beach, with desks, characters and a sea view" data-name="On the beach" data-cap="The office with the sea outside the glass."><img src="img/vo-cliffs.webp" width="1600" height="1000" loading="lazy" alt="The same office on green cliffs above the sea, with a stone garden outside" data-name="On the cliffs" data-cap="The same office on green cliffs, with a stone garden as the rest area."><img src="img/vo-turned.webp" width="1600" height="1000" loading="lazy" alt="The office turned to a view from above, with the beach beside it" data-name="From above" data-cap="Tap the dial and drag to turn the view, from the corner all the way to straight down."></div>
       <figcaption><div class="view-b" role="tablist" aria-label="What the picture shows"></div><p class="view-c" aria-live="polite"></p></figcaption>
@@ -225,17 +239,21 @@
     <button type="button" class="shot go" id="toplanet"><img loading="lazy" src="img/planet.webp" width="1600" height="1000" alt="A small planet at night with a lit building for each project"></button>
     <p class="note">The screenshots come from the released tool with sample people and messages. The office you can walk into above is an offline edition, where the desks and walls lead to projects instead.</p>
   </div>
-  <section class="next" data-shape="word:Bed Watch"><a href="#bed"><span>Next project</span><b>Bed Watch</b></a></section>
+  <section class="next" data-metal="bed"><a href="#bed"><b class="xl"><span>Bed</span> <span>Watch</span></b><span>Next project</span></a></section>
 </main>
 
 <!-- ============ Galaxy ============ -->
 <main class="page proj" data-page="galaxy" hidden>
-  <section class="lead" data-shape="word:Galaxy">
-    <h1 class="sr" tabindex="-1">Galaxy</h1>
-    <div class="intro"><div><p class="lede">A visual concept for the large LED screen at the company entrance.</p><dl class="brief"><div><dt>The brief</dt><dd>It plays on a loop, for visitors and for the team walking in each day.</dd></div><div><dt>What I did</dt><dd>I made four products into four stars in a spiral galaxy, and the camera visits each one. It is running below, with the four names covered.</dd></div></dl></div>
-      <dl class="facts"><div><dt>Role</dt><dd>Sole designer</dd></div><div><dt>Where</dt><dd>LED screen at the company entrance</dd></div><div><dt>Status</dt><dd>Visual concept</dd></div><div><dt>Made of</dt><dd>100,000 particles in WebGL 2</dd></div><div><dt>Pace</dt><dd>4.5 seconds on the galaxy, 6.5 on each star, 3 in between</dd></div><div><dt>Try</dt><dd>Drag to turn. Click a star to fly there. Keys 1 to 4 pick a star, 0 goes back</dd></div></dl></div>
+  <section class="lead" data-metal="galaxy">
+    <h1 class="xl" tabindex="-1"><span>Galaxy</span></h1>
+    <p class="lede">A visual concept for the large LED screen at the company entrance.</p>
+    <p class="stat mono">Visual concept</p>
   </section>
-  <div class="body" data-shape="drift">
+  <section class="intro">
+    <dl class="brief"><div><dt>The brief</dt><dd>It plays on a loop, for visitors and for the team walking in each day.</dd></div><div><dt>What I did</dt><dd>I made four products into four stars in a spiral galaxy, and the camera visits each one. It is running below, with the four names covered.</dd></div></dl>
+    <dl class="facts"><div><dt>Role</dt><dd>Sole designer</dd></div><div><dt>Where</dt><dd>LED screen at the company entrance</dd></div><div><dt>Status</dt><dd>Visual concept</dd></div><div><dt>Made of</dt><dd>100,000 particles in WebGL 2</dd></div><div><dt>Pace</dt><dd>4.5 seconds on the galaxy, 6.5 on each star, 3 in between</dd></div><div><dt>Try</dt><dd>Drag to turn. Click a star to fly there. Keys 1 to 4 pick a star, 0 goes back</dd></div></dl>
+  </section>
+  <div class="body">
     <div class="live" role="group" aria-label="The Galaxy loop, running here"></div>
     <section class="rules">
       <div><h2>The camera lands softly</h2><p>It slows down just before it arrives, and the product name fades in only after it stops. The name leaves from the same spot.</p></div>
@@ -243,17 +261,21 @@
       <div><h2>Made to loop all day</h2><p>The visit to each star repeats without an end, and the scene draws at full rate only while the camera moves, slowing down while it rests.</p></div>
     </section>
   </div>
-  <section class="next" data-shape="word:Nurses’ Station"><a href="#nurses"><span>Next project</span><b>Nurses’ Station</b></a></section>
+  <section class="next" data-metal="nurses"><a href="#nurses"><b class="xl"><span>Nurses’</span> <span>Station</span></b><span>Next project</span></a></section>
 </main>
 
 <!-- ============ Bed Watch ============ -->
 <main class="page proj" data-page="bed" hidden>
-  <section class="lead" data-shape="word:Bed Watch">
-    <h1 class="sr" tabindex="-1">Bed Watch</h1>
-    <div class="intro"><div><p class="lede">An experimental product that can tell when a hospital patient moves close to the edge of the bed.</p><dl class="brief"><div><dt>The problem</dt><dd>The ward needs to know when a patient moves, but a live picture of someone in a hospital bed is private.</dd></div><div><dt>What I did</dt><dd>A camera finds the joints of the skeleton, and the bed is marked as a flat plane to measure against. I designed the interface and the 3D patient that stands in for the video.</dd></div></dl></div>
-      <dl class="facts"><div><dt>Role</dt><dd>UI/UX designer, 3D patient model</dd></div><div><dt>Status</dt><dd>Experimental, meant for an internal system</dd></div><div><dt>Model</dt><dd>Built in Blender from scripts written by AI, with an 18-bone skeleton</dd></div><div><dt>Built with</dt><dd>Engineers, who bound the skeleton to the detected joints</dd></div></dl></div>
+  <section class="lead" data-metal="bed">
+    <h1 class="xl" tabindex="-1"><span>Bed</span> <span>Watch</span></h1>
+    <p class="lede">An experimental product that can tell when a hospital patient moves close to the edge of the bed.</p>
+    <p class="stat mono">Experimental</p>
   </section>
-  <div class="body" data-shape="drift">
+  <section class="intro">
+    <dl class="brief"><div><dt>The problem</dt><dd>The ward needs to know when a patient moves, but a live picture of someone in a hospital bed is private.</dd></div><div><dt>What I did</dt><dd>A camera finds the joints of the skeleton, and the bed is marked as a flat plane to measure against. I designed the interface and the 3D patient that stands in for the video.</dd></div></dl>
+    <dl class="facts"><div><dt>Role</dt><dd>UI/UX designer, 3D patient model</dd></div><div><dt>Status</dt><dd>Experimental, meant for an internal system</dd></div><div><dt>Model</dt><dd>Built in Blender from scripts written by AI, with an 18-bone skeleton</dd></div><div><dt>Built with</dt><dd>Engineers, who bound the skeleton to the detected joints</dd></div></dl>
+  </section>
+  <div class="body">
     <figure class="shot clip"><video src="img/bed.mp4" poster="img/bed-poster.webp" width="1280" height="720" autoplay muted loop playsinline aria-label="The 3D patient sits up and moves to the edge of the bed, and a strip along that side flashes to stand for the alert"></video>
       <figcaption><b>From lying down to the edge of the bed.</b> In this animation, a strip along that side of the bed flashes to stand for the alert.</figcaption></figure>
     <section class="two"><h2>The patient, without the picture</h2><p>A live picture of someone in a hospital bed is private. So the video can be swapped for a 3D patient in the same pose. I built the model in Blender by having AI write the scripts, and gave it a skeleton of 18 bones, from the pelvis to the hands and feet. The engineers then bound that skeleton to the joints the camera detects.</p></section>
@@ -267,14 +289,15 @@
       <div><h2>One red label</h2><p>When the patient is out of bed, OUT OF BED appears in red next to the room number.</p></div>
     </section>
   </div>
-  <section class="next" data-shape="word:Galaxy"><a href="#galaxy"><span>Next project</span><b>Galaxy</b></a></section>
+  <section class="next" data-metal="galaxy"><a href="#galaxy"><b class="xl"><span>Galaxy</span></b><span>Next project</span></a></section>
 </main>
 
 <div id="root"></div>
 <button type="button" id="leave">Back to the portfolio</button>
 
-<script src="field.js?v=273ab5a7"></script>
+<script src="body.js?v=114d42e3"></script>
+<script src="metal.js?v=f37e3e83"></script>
 <script src="wall.js?v=c110e2ee"></script>
-<script src="app.js?v=2b8cbdac"></script>
+<script src="app.js?v=3d5b71f0"></script>
 </body>
 </html>

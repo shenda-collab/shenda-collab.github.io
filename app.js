@@ -1,9 +1,10 @@
-/* The pages, the words that come out of a blur as they scroll in, and the small demos inside the projects. */
+/* The pages, the row of projects, the scrolling, and the small demos inside the projects. */
 (function () {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const html = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const PAGES = ['nurses', 'clarity', 'app', 'office', 'bed', 'galaxy'], NAMES = { clarity: 'Clarity', app: 'WanCare', nurses: 'Nurses’ Station', office: 'Virtual Office', galaxy: 'Galaxy', bed: 'Bed Watch' };
   const SPOTS = { top: 0, home: 0, about: 'about', work: 'work', contact: 'contact' };
+  METAL.measure();
   let page = null, homeY = null;                                                                  // homeY: where the front page was left, so going back lands in the same place
 
   /* ---------- going places ---------- */
@@ -20,9 +21,9 @@
       if (target === 'home') { layout(); if (PAGES.includes(from)) choose(PAGES.indexOf(from), true); }                       // back from a project: its card is in the middle
       if (target === 'home' && from && !push && homeY != null) { scrollTo(0, homeY); }                 // the browser's back button
       else if (spot) $('#' + spot).scrollIntoView(); else scrollTo(0, 0);
-      FIELD.page(); veil(); enter(target); PAGE.fresh();
+      TRAIL.fresh(); METAL.page(); pass(); veil(); enter(target); PAGE.fresh();
       if (target !== 'home') setTimeout(() => { const h = $(`.page[data-page=${target}] h1`); h && h.focus({ preventScroll: true }); }, 60);
-    } else { const y = spot ? $('#' + spot).getBoundingClientRect().top + scrollY : 0; if (smooth) PAGE.travel(y); else { PAGE.stop(); scrollTo(0, y); } }
+    } else { const m = $('.page.on'), y = spot ? $('#' + spot).getBoundingClientRect().top - m.getBoundingClientRect().top + m.offsetTop : 0; if (smooth) PAGE.travel(y); else { PAGE.stop(); scrollTo(0, y); } }
   }
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -32,7 +33,7 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   /* ---------- words come out of a blur, from the top down, as they scroll into view. Buttons and pictures do not move ---------- */
-  const TEXT = '.who i, h2:not(.mega), .mega > span, .contact .mega, .num, .cols p, .kick, .big li, .no, .fw-head p, .lede, .brief > div, .idx li, .ask li, .eng-r > div, .tag, .side p, .contact > p, .two p, .rules p, .why p, .st-l p, .pair-t p, .close-t p, .look-t p, figcaption:not(.views *), .facts > div, .note, .cap, .next span, .find .f-top p';
+  const TEXT = '.who i, h2, .xl span, .hi-b > p, .five .col > p, .kick, .big li, .lede, .brief > div, .idx li, .ask li, .eng-r > div, .tag, .cue, .stat, .two p, .rules p, .st-l p, .pair-t p, .close-t p, .look-t p, figcaption:not(.views *), .facts > div, .note, .next a > span';
   const reveal = (margin) => new IntersectionObserver((list, me) => {
     const hits = list.filter((q) => q.isIntersecting).map((q) => q.target).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
     const top0 = hits.length ? hits[0].getBoundingClientRect().top : 0;
@@ -40,16 +41,19 @@
       e.animate([{ opacity: 0, filter: 'blur(16px)', transform: 'translateY(-18px)' }, { opacity: .75, filter: 'blur(5px)', transform: 'translateY(-4px)', offset: .5 }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 950, delay: 80 + Math.min(y, 600) * 1.6, fill: 'backwards', easing: 'cubic-bezier(.22,.8,.3,1)' }); });
   }, { rootMargin: margin, threshold: .01 });
   const seen = reveal('0px 0px -8% 0px'), first = reveal('0px');                                // the front page stops at each screen, so its words show as soon as they are in view, down to the bottom edge
-  function veil() { if (calm) return; for (const e of $$(`.page.on :is(${TEXT})`)) { if (e.closest('.f-field,.f-res')) continue; e.classList.add('veil'); (page === 'home' ? first : seen).observe(e); } }
+  function veil() { if (calm) return; for (const e of $$(`.page.on :is(${TEXT})`)) { e.classList.add('veil'); (page === 'home' || e.closest('.lead,.next') ? first : seen).observe(e); } }
 
-  /* ---------- Selected work: six cards in a fan. The page scrolls up and down past them as past any other screen; the cards are chosen left and right ----------
-     pos is the place in the row that stands in the middle. The row is a ring, so there is always a card on both sides: 0 is the first project, 5 the last, 6 the first again */
-  const work = $('#work'), fan = $('.fan'), cards = $$('a', fan), words = $$('.fw-t'), dots = $('.fw-dots'), N = cards.length;
+  /* ---------- Selected work: six panels side by side, one open and five narrow. The page scrolls up and down past them as past any other screen; the panels are chosen left and right ----------
+     pos is the place in the row that is open. The row is a ring: 0 is the first project, 5 the last, 6 the first again */
+  const work = $('#work'), fan = $('.fan'), cards = $$('a', fan), words = $$('.fw-t'), N = cards.length;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  for (let i = 0; i <= (N - 1) * 6; i++) dots.append(document.createElement('i')); const ticks = [...dots.children];
   let F = null, pos = 0, aim = 0, vel = 0, open = still.matches ? 1 : 0, opening = false, w0 = 9, raf = 0, last = 0, here = -1, grip = null, sideAt = -1e9, downAt = -1e9;
   const ring = (n, m) => ((n % m) + m) % m, near = () => ring(Math.round(aim), N);
-  function layout() { F = FIELD.fan(innerWidth, work.clientHeight || innerHeight); work.style.setProperty('--cw', F.cw.toFixed(1) + 'px'); work.style.setProperty('--ty', F.ty.toFixed(1) + 'px'); paint(); }
+  function layout() {   // the open panel is as large as the window allows, up to four of the twelve columns; the others share what is left
+    const w = document.documentElement.clientWidth, h = work.clientHeight || innerHeight, ph = METAL.phone(), pad = METAL.line(0), inner = w - pad * 2, gap = ph ? 2 : 3, top = ph ? 98 : Math.max(112, Math.min(150, h * .138)), below = ph ? 276 : Math.max(168, Math.min(300, h * .225));
+    const cw = Math.max(120, Math.min(ph ? inner * .84 : inner / 12 * (w < h ? 6 : 4) - gap, (h - top - below) * .75)), thin = ph ? Math.max(24, (w - pad - cw - gap * 4) / 3.1) : Math.min(cw, (inner - cw - gap * (N - 1)) / (N - 1));
+    F = { ph, pad, gap, cw, thin, ch: cw * 4 / 3, x1: ph ? cw * .8 : (cw + thin) * .62 }; work.style.setProperty('--cw', cw.toFixed(1) + 'px'); work.style.setProperty('--py', top.toFixed(1) + 'px'); work.style.setProperty('--ty', (top + F.ch + (ph ? 18 : Math.max(20, h * .028))).toFixed(1) + 'px'); paint();
+  }
   /* only the card in the middle moves. It starts when it has come to rest there, stops where it is when it leaves, and goes on from there the next time */
   const films = cards.map((c) => $('video', c)); let shown = false, on = -1, cue = 0;
   function enact() {
@@ -59,16 +63,15 @@
   }
   document.addEventListener('visibilitychange', enact); still.addEventListener('change', enact);
   function paint() {
-    if (!F) return;
-    cards.forEach((c, i) => {
-      const o = ring(i - pos + N / 2, N) - N / 2, a = Math.abs(o), t = Math.min(1, a), th = o * F.step * open, s = 1 - .2 * t * t * (3 - 2 * t) - .07 * Math.max(0, a - 1), seen = Math.min(1, Math.max(0, (N / 2 - .12 - a) / .38));   // the ring closes out of sight, past the outermost card
-      c.style.transform = `translate3d(${(F.cx + F.R * Math.sin(th) + Math.sign(o) * F.gap * t * open).toFixed(2)}px,${(F.cy + F.R * (1 - Math.cos(th))).toFixed(2)}px,0) rotate(${(th * 57.2958).toFixed(3)}deg) scale(${s.toFixed(4)})`;
-      c.style.opacity = seen.toFixed(3); c.style.visibility = seen ? '' : 'hidden'; c.style.zIndex = 50 - Math.round(a * 10);
+    if (!F) return; let x = F.pad, lead = 0; const side = (i) => ring(i - pos + (F.ph ? 1 : N / 2), N) - (F.ph ? 1 : N / 2);
+    // on a phone the open panel keeps to the left edge. The ones before it leave there and come back at the far right, out of sight
+    if (F.ph) { const t = Math.max(0, 1 - Math.abs(Math.min(...cards.map((c, i) => side(i))))); lead = (1 - t * t * (3 - 2 * t)) * F.pad; x = F.pad - lead - (1 - t * t * (3 - 2 * t)) * (F.thin + F.gap); }
+    (F.ph ? cards.map((c, i) => i).sort((a, b) => side(a) - side(b)) : cards.map((c, i) => i)).forEach((i, n) => { const c = cards[i]; if (n === 1) x += lead;
+      const o = side(i), t = Math.max(0, 1 - Math.abs(o)), g = t * t * (3 - 2 * t), w = F.thin + (F.cw - F.thin) * g, cut = (F.cw - w) / 2, up = Math.min(1, Math.max(0, open * 1.7 - (i / (N - 1)) * .7)), hide = (1 - up) * 100;
+      c.style.transform = `translate3d(${(x - cut).toFixed(2)}px,0,0)`; c.style.clipPath = `inset(${hide.toFixed(2)}% ${cut.toFixed(2)}px 0 ${cut.toFixed(2)}px)`; c.style.setProperty('--r', (1 - g).toFixed(3)); c.style.visibility = up ? '' : 'hidden'; x += w + F.gap;
     });
-    const p = ring(pos, N), over = Math.max(0, p - (N - 1)), col = FIELD.strand(near());
-    ticks.forEach((k, i) => { const d = i / 6 - p, x = Math.max(0, 1 - Math.abs(over ? (i / 6 - (N - 1)) : d) / .62) * (over ? 1 - over : 1) + (over ? Math.max(0, 1 - i / 6 / .62) * over : 0), b = x * x * (3 - 2 * x); k.style.transform = `scale(${((i % 6 ? .22 : .42) + b * (i % 6 ? .55 : .75)).toFixed(3)})`; k.style.color = b > .3 ? col : ''; });
-    FIELD.rail(near() + 1, pos * 1180);
-    const k = near(); if (k !== here) { here = k; words.forEach((x, i) => x.classList.toggle('on', i === k)); cards.forEach((c, i) => c.toggleAttribute('aria-current', i === k)); $('.fw-n').textContent = '0' + (k + 1); dots.setAttribute('aria-valuenow', k + 1); dots.setAttribute('aria-valuetext', $('b', words[k]).textContent); }
+    METAL.slide(pos);
+    const k = near(); if (k !== here) { here = k; words.forEach((x, i) => x.classList.toggle('on', i === k)); cards.forEach((c, i) => c.toggleAttribute('aria-current', i === k)); $('.fw-n span').textContent = '0' + (k + 1); }
     enact();
   }
   function step(now) {   // springs that never overshoot
@@ -82,13 +85,13 @@
   function choose(i, now) { const d = ring(i - Math.round(aim) + N / 2, N) - N / 2; aim = Math.round(aim) + d; w0 = 8; if (now) { pos = aim; vel = 0; open = 1; opening = false; paint(); } else run(); }   // one of them, the short way round
   const pinned = () => page === 'home' && Math.abs(work.getBoundingClientRect().top) < innerHeight * .35;
   $$('.fw-go').forEach((b) => b.addEventListener('click', () => turn(+b.dataset.d)));
-  fan.addEventListener('click', (e) => { const c = e.target.closest('a'); if (fan.dataset.moved) { e.preventDefault(); e.stopPropagation(); return; } if (!c || e.metaKey || e.ctrlKey || e.shiftKey) return; const i = cards.indexOf(c); if (i !== near()) { e.preventDefault(); e.stopPropagation(); choose(i); } });   // a card at the side comes to the middle, the one in the middle opens
+  fan.addEventListener('click', (e) => { const c = e.target.closest('a'); if (fan.dataset.moved) { e.preventDefault(); e.stopPropagation(); return; } if (!c || e.metaKey || e.ctrlKey || e.shiftKey) return; const i = cards.indexOf(c); if (i !== near()) { e.preventDefault(); e.stopPropagation(); choose(i); } });   // a narrow panel opens, the open one leads to its project
   fan.addEventListener('dragstart', (e) => e.preventDefault());
   /* drag: the cards stick to the mouse or the finger, and come to rest on one */
   fan.addEventListener('pointerdown', (e) => { if (e.button || !e.isPrimary) return; grip = { id: e.pointerId, x: e.clientX, y: e.clientY, from: pos, on: false, v: 0, px: e.clientX, t: e.timeStamp, touch: e.pointerType === 'touch' }; });
   addEventListener('pointermove', (e) => {
     if (!grip || e.pointerId !== grip.id) return; const dx = e.clientX - grip.x, dy = e.clientY - grip.y;
-    if (!grip.on) { if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy)) return; grip.on = true; grip.x += Math.sign(dx) * 7; grip.from = pos; FIELD.release(); fan.dataset.moved = '1'; try { fan.setPointerCapture(grip.id); } catch (_) {} }
+    if (!grip.on) { if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy)) return; grip.on = true; grip.x += Math.sign(dx) * 7; grip.from = pos; METAL.release(); fan.dataset.moved = '1'; try { fan.setPointerCapture(grip.id); } catch (_) {} }
     const dt = Math.max(1, e.timeStamp - grip.t); grip.v += ((e.clientX - grip.px) / dt - grip.v) * Math.min(1, dt / 40); grip.px = e.clientX; grip.t = e.timeStamp;
     aim = grip.from - (e.clientX - grip.x) / F.x1; run();
   });
@@ -102,13 +105,9 @@
     e.preventDefault(); if (e.timeStamp - downAt < 160) return; if (e.timeStamp - sideAt > 160) base = Math.round(aim); sideAt = e.timeStamp; clearTimeout(rest); const d = dx * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerWidth : 1);   // a swipe is either sideways or up and down, not both
     aim = Math.min(base + 2, Math.max(base - 2, aim + d / (F.x1 * 2.6))); w0 = 14; run(); rest = setTimeout(() => { aim = Math.min(base + 2, Math.max(base - 2, Math.round(aim + Math.sign(d) * .3))); w0 = 8; run(); }, 120);
   }, { passive: false });
-  /* the arrow keys, and the row of dots */
+  /* the arrow keys */
   addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || !pinned() || e.target.closest('input,textarea,[role=tab]')) return; e.preventDefault(); turn(d); });
-  dots.addEventListener('keydown', (e) => { const i = { Home: 0, End: N - 1 }[e.key]; if (i === undefined) return; e.preventDefault(); e.stopPropagation(); choose(i); });
-  let slid = false; const slideTo = (e, end) => { const r = dots.getBoundingClientRect(), c = r.width / ticks.length, u = Math.min(N - 1, Math.max(0, (e.clientX - r.left - c / 2) / (r.width - c) * (N - 1))), turns = Math.floor(Math.round(aim) / N) * N; aim = turns + (end ? Math.round(u) : u); w0 = 13; run(); };
-  dots.addEventListener('pointerdown', (e) => { if (e.button) return; slid = true; try { dots.setPointerCapture(e.pointerId); } catch (_) {} slideTo(e, true); });
-  dots.addEventListener('pointermove', (e) => { if (slid) slideTo(e); }); for (const n of ['pointerup', 'pointercancel']) dots.addEventListener(n, (e) => { if (!slid) return; slid = false; slideTo(e, true); });
-  /* the cards are dealt from one pile as the screen arrives. The pictures are fetched and unpacked before that */
+  /* the panels rise one after another as the screen arrives. The pictures are fetched and unpacked before that */
   new IntersectionObserver((q) => { const r = q[q.length - 1].intersectionRatio; shown = r >= .3; enact(); if (r >= .3 && open < 1 && !opening) { opening = true; run(); } else if (r === 0 && page === 'home' && !still.matches) { opening = false; open = 0; paint(); } }, { threshold: [0, .3] }).observe(work);
   new IntersectionObserver((q, me) => { if (!q.some((z) => z.isIntersecting)) return; me.disconnect(); $$('img', fan).forEach((m) => { m.loading = 'eager'; m.decode && m.decode().catch(() => {}); }); if (!still.matches) films.forEach((v) => { if (v) v.preload = 'auto'; }); }, { rootMargin: '150% 0px' }).observe(work);
   addEventListener('resize', layout); addEventListener('load', layout);
@@ -118,12 +117,13 @@
      The front page also has rests: each of its screens is one. Leaving a rest takes a little effort, the way to the next one is quick, and when the hand lets go in between, the page finishes the move by itself.
      A part that is taller than the window scrolls freely inside, and rests at its beginning and at its end. The project pages have no rests, so reading is never interrupted.
      A finger on a touch screen keeps the scrolling of the phone, and whoever asks for less motion keeps the browser's own */
+  const hand = () => METAL.phone() || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600);   // a phone, held either way. There the page scrolls freely and never stops by itself
   const PAGE = (() => {
     const home = $('#home'), PULL = .7, TAU = 6.2832; let R = [], dirty = true, q = 0, g = 0, v = 0, w = 8, y = 0, raf = 0, last = 0, tw = null;
-    const on = () => !still.matches && !html.classList.contains('walk') && !(window.visualViewport && visualViewport.scale > 1.01), rests = () => page === 'home' && on(), end = () => html.scrollHeight - innerHeight;
+    const on = () => !still.matches && !html.classList.contains('walk') && !(window.visualViewport && visualViewport.scale > 1.01), rests = () => page === 'home' && on() && !hand(), end = () => html.scrollHeight - innerHeight;
     function scan() {   // find the rests. kind says how the page moves on from there: 'move' to the next screen, 'free' without any rest in between
       dirty = false; const vh = innerHeight, max = Math.round(end()), L = [], add = (at, e, n, kind) => L.push({ y: Math.min(max, Math.max(0, Math.round(at))), e, n, kind });
-      if (page === 'home') for (const e of home.children) {
+      if (page === 'home' && !hand()) for (const e of home.children) {
         const t = e.getBoundingClientRect().top + scrollY, h = e.offsetHeight; if (!h) continue;
         if (h > vh * 1.2) { add(t, e, 0, 'free'); add(t + h - vh, e, 1, 'move'); }
         else if (h > vh + 1) { const z = getComputedStyle(e); add(Math.min(Math.max(t + (h - vh) / 2, t + h - parseFloat(z.paddingBottom) - vh + 16), t + Math.max(0, parseFloat(z.paddingTop) - 72)), e, 0, 'move'); }   // a little taller than the window: rest where all of its words are in view
@@ -217,51 +217,37 @@
     return { stop, travel, fresh() { stop(); dirty = true; } };
   })();
 
-  /* ---------- the four buttons in the bar: under the mouse each becomes a pill in the color of the page, with an even band of light behind its edge.
-     It runs through the colors of the dots, the colors travel along the band, and the glow falls off with the distance as it does on a wall ---------- */
-  $$('.bar a').forEach((a) => {
-    const M = 34, HT = 36, cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.className = 'led'; cv.setAttribute('aria-hidden', 'true');
-    let key = '', img = null, px = null, n = 0, per = 0, spots = [], w = 0, h = 0, over = false, focus = false, power = 0, raf = 0, last = 0, t = Math.random() * 9;
-    function build() {   // for every pixel once: how far it is from the pill, which part of the band is nearest, how much of its light arrives
-      const pad = innerWidth > 760 ? 15 : 9, q = Math.min(2, devicePixelRatio || 1), pw = Math.round(a.offsetWidth + pad * 2), k = [pw, q].join(); if (k === key) return; key = k;
-      w = pw + M * 2; h = HT + M * 2; cv.width = Math.round(w * q); cv.height = Math.round(h * q); cv.style.cssText = `width:${w}px;height:${h}px;left:${-pad - M}px;top:${(a.offsetHeight - HT) / 2 - M}px`;
-      const R = HT / 2, L = pw - HT, arc = Math.PI * R, x0 = M + R, x1 = x0 + L, cy = M + R; per = 2 * L + 2 * arc; n = Math.round(per / 8.5); spots = [];
-      const around = (x, y) => x > x1 ? L + (Math.atan2(y - cy, x - x1) + Math.PI / 2) * R : x < x0 ? 2 * L + arc + (((Math.atan2(y - cy, x - x0) - Math.PI / 2) + 2 * Math.PI) % (2 * Math.PI)) * R : y < cy ? x - x0 : L + arc + (x1 - x);
-      img = c.createImageData(cv.width, cv.height); const P = [];
-      for (let j = 0; j < cv.height; j++) for (let i = 0; i < cv.width; i++) {
-        const x = (i + .5) / q, y = (j + .5) / q, d = Math.hypot(x - Math.min(x1, Math.max(x0, x)), y - cy) - R, face = Math.min(1, Math.max(0, .5 - d * q)); if (d > M) continue;
-        const e = Math.max(0, d), u = around(x, y) / per * n, f = u - Math.floor(u);
-        const near = Math.exp(-e / 2.6), far = 1 / (1 + (e / 6.5) * (e / 6.5)), amp = (.46 * near + .56 * far) * Math.pow(1 - e / M, 1.4);
-        if (amp > .004 || face > 0) P.push((j * cv.width + i) * 4, Math.floor(u) % n, f, amp, near, face, Math.random() - .5);
-      }
-      px = Float32Array.from(P);
+  /* ---------- on a phone the page trails the finger a little and catches up when it has let go. The phone does the scrolling itself; the page is only held back by up to LAG pixels ---------- */
+  const TRAIL = (() => {
+    const LAG = 72, SLOW = .14; let p = 0, off = 0, raf = 0, last = 0, el = null, pins = [];
+    const set = (v) => { off = v; const t = `translate3d(0,${v.toFixed(2)}px,0)`; if (el) el.style.transform = t; for (const e of pins) e.style.transform = `translate3d(0,${(-v).toFixed(2)}px,0)`; };   // what is pinned to the window stays where it is
+    const can = () => hand() && !still.matches && !html.classList.contains('walk') && !(window.visualViewport && visualViewport.scale > 1.01);
+    function step(now) {
+      raf = 0; const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60; last = now; if (!can()) return fresh();
+      const y = Math.max(0, Math.min(scrollY, html.scrollHeight - innerHeight)); p += (y - p) * (1 - Math.exp(-dt / SLOW)); const d = y - p;
+      if (Math.abs(d) < .15) { p = y; last = 0; set(0); pass(); return; } set(LAG * Math.tanh(d / LAG)); pass(); raf = requestAnimationFrame(step);
     }
-    const hex = (v) => [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)];
-    function draw(now) {
-      raf = 0; const dt = last ? Math.min(.05, (now - last) / 1000) : .016, lit = over || focus; last = now; if (!still.matches) t += dt;
-      power += ((lit ? 1 : 0) - power) * (1 - Math.exp(-dt * (lit ? 12 : 11)));
-      if (!lit && power < .01) { power = 0; last = 0; cv.remove(); return; }
-      const dark = document.documentElement.classList.contains('dark'), pal = FIELD.palette(), bg = dark ? [8, 17, 20] : [239, 241, 244], C = spots;
-      for (let i = 0; i < n; i++) {   // the color and the strength at each point of the band
-        const u = ((i / n - t * .16) % 1 + 1) % 1 * pal.length, k = Math.floor(u), f = u - k, A = hex(pal[k % pal.length]), B = hex(pal[(k + 1) % pal.length]);
-        C[i] = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f, power];
-      }
-      const D = img.data, hot = dark ? .5 : 0, gain = dark ? .95 : 1.15;
-      for (let i = 0; i < px.length; i += 7) {
-        const o = px[i], A = C[px[i + 1]], B = C[(px[i + 1] + 1) % n], f = px[i + 2], face = px[i + 5] * power, l = (A[3] + (B[3] - A[3]) * f) * px[i + 3] * gain, v = Math.min(1, l) * (1 - face), al = face + v, wh = hot * px[i + 4];
-        for (let k = 0; k < 3; k++) { let g = A[k] + (B[k] - A[k]) * f; g += (255 - g) * wh; D[o + k] = al ? (bg[k] * face + g * v) / al : 0; }
-        D[o + 3] = al * 255 + px[i + 6];
-      }
-      c.putImageData(img, 0, 0); raf = requestAnimationFrame(draw);
+    function fresh() {   // another page, or another window: start from where it is
+      cancelAnimationFrame(raf); raf = 0; last = 0; p = scrollY; if (el) el.style.transform = ''; for (const e of pins) e.style.transform = ''; off = 0; const ok = can(); el = ok ? $('.page.on') : null; pins = ok ? $$('.look-l', el) : []; if (ok) set(0);
     }
-    const start = () => { if (!cv.isConnected) { build(); a.append(cv); } if (!raf) { last = 0; raf = requestAnimationFrame(draw); } };   // the whole band lights up at once
-    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; over = true; start(); }); a.addEventListener('pointerleave', () => { over = false; });
-    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) { focus = true; start(); } }); a.addEventListener('blur', () => { focus = false; });
-  });
+    addEventListener('scroll', () => { if (!raf && el) raf = requestAnimationFrame(step); }, { passive: true });
+    addEventListener('resize', () => { if (!!el !== can()) fresh(); }, { passive: true });
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!!el !== can()) fresh(); });
+    return { fresh };
+  })();
 
-  /* ---------- the bar gets a soft backing once the page moves ---------- */
+  /* ---------- a project: the metal stays in the window and changes there, so the words make room for it. Those of the first screen fade before they reach the bar,
+     those at the end of the text fade while the next project takes shape. In between the bar has a backing, which reaches as far as the glass ---------- */
   const bar = $('.bar'); let ticking = false;
-  addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; bar.classList.toggle('up', scrollY > 24); }); }, { passive: true });
+  function pass() {
+    const m = page !== 'home' && $('.page.on');
+    if (!m) { bar.classList.toggle('up', METAL.phone() && $$('#home > *').some((e) => { const b = e.getBoundingClientRect(), w = e.matches('.hero') ? $('.tag', e).getBoundingClientRect().bottom : b.bottom - 64; return w > 0 && b.top < 0 && $('h1, h2, .kick', e).getBoundingClientRect().top < 58; })); const q = $('.cue'); q.style.opacity = METAL.phone() && page === 'home' ? Math.max(0, 1 - scrollY / 60) : ''; return; }   // on a phone words pass under the bar
+    const h = innerHeight, y = scrollY, n = $('.next', m).getBoundingClientRect().top / h, soft = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, set = (e, o) => { e.style.opacity = o > .995 ? '' : o.toFixed(3); };
+    const lead = $('.lead', m), away = (e) => { const b = e.getBoundingClientRect(); return soft((b.top - 56) / Math.max(120, h * .16)); };   // gone when it comes under the bar
+    if (y < lead.offsetHeight) { for (const e of [$('h1', lead), $('.lede', lead)]) set(e, y < 2 ? 1 : away(e)); set($('.stat', lead), soft(1 - y / h / .3)); }
+    set($('.body', m), soft((n - .40) / .3)); bar.classList.toggle('up', y > lead.offsetHeight - h * .22 && n > .42);
+  }
+  addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; pass(); }); }, { passive: true });
 
   /* ---------- each project's own pieces start when it opens, and stop when it closes ---------- */
   let gal = null, wall = null, wallSeen = null, galSeen = null;
@@ -269,20 +255,20 @@
   const load = (src, has) => has() ? Promise.resolve() : window.__INLINE && window.__INLINE[src] ? (window.__INLINE[src](), Promise.resolve()) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
   function enter(k) {
     if (k === 'galaxy') { load('galaxy.js', () => window.makeGalaxy).then(() => { if (page === 'galaxy' && !gal) gal = window.makeGalaxy($('.page[data-page=galaxy] .live')); });
-      galSeen = new IntersectionObserver(([q]) => FIELD.pause('galaxy', q.intersectionRatio > .6), { threshold: [0, .6, 1] }); galSeen.observe($('.page[data-page=galaxy] .live')); }   // while the galaxy fills the window, the dots behind it rest
+      galSeen = new IntersectionObserver(([q]) => METAL.pause('galaxy', q.intersectionRatio > .6), { threshold: [0, .6, 1] }); galSeen.observe($('.page[data-page=galaxy] .live')); }   // while the galaxy fills the window, the metal rests
     if (k === 'clarity' || k === 'nurses') look();
     if (k === 'nurses') { makeWallOnce(); calm ? wall.seek(8) : wall.seek(0);
       wallSeen = new IntersectionObserver(([q]) => { if (!wall || calm) return; q.isIntersecting ? wall.play() : wall.pause(); }, { threshold: .25 }); wallSeen.observe($('.tv')); }
   }
   function leave(k) {
-    if (k === 'galaxy') { if (gal) { gal.stop(); gal = null; } if (galSeen) galSeen.disconnect(); galSeen = null; FIELD.pause('galaxy', false); }
+    if (k === 'galaxy') { if (gal) { gal.stop(); gal = null; } if (galSeen) galSeen.disconnect(); galSeen = null; METAL.pause('galaxy', false); }
     if (k === 'nurses') { if (wall2) wall2.pause(); if (wall) wall.pause(); if (wallSeen) wallSeen.disconnect(); wallSeen = null; }
   }
 
 
   /* App: membership states */
   const S = [['On the included plan', 'app-basic', 'Basic comes with the hospital stay. The card shows what is left and until when.'], ['Checkout did not start', 'app-checkout', 'The message sits between the current plan and the offer. Nothing on the plan has changed.'], ['Just joined', 'app-welcome', 'A short welcome, and the shared family hub appears straight away.'], ['Active', 'app-active', 'The welcome is gone. The renewal date stays in plain view.'], ['Cancelled, still running', 'app-cancel', 'Cancelling keeps the remaining time. The same button now offers to stay.'], ['Payment failed', 'app-pastdue', 'It says what happened and what comes next: the card will be tried again.']];
-  const box = $('#states'), pick = (i) => { $$('button', box).forEach((b, j) => { b.setAttribute('aria-selected', i === j); b.tabIndex = i === j ? 0 : -1; }); $('#stimg').src = img(`img/${S[i][1]}.webp`); $('#stimg').alt = 'Membership screen: ' + S[i][0]; $('#stcap').textContent = S[i][2]; };
+  const box = $('#states'), pick = (i) => { $$('button', box).forEach((b, j) => { b.setAttribute('aria-selected', i === j); b.tabIndex = i === j ? 0 : -1; }); $('#stimg').src = img(`img/${S[i][1]}.webp`); $('#stimg').alt = 'Membership screen: ' + S[i][0]; $('#stcap').textContent = S[i][2]; show(i); }, show = (i) => requestAnimationFrame(() => { const b = box.children[i]; if (b && box.scrollWidth > box.clientWidth + 2) box.scrollTo({ left: b.offsetLeft - box.offsetLeft - 20, behavior: 'instant' }); });   // on a phone the states are a row to swipe: the chosen one is always in view
   box.innerHTML = S.map(([n]) => `<button type="button" role="tab">${n}</button>`).join('');
   const tabs = (box, choose) => $$('button', box).forEach((b, i, all) => { b.onclick = () => choose(i); b.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const n = (i + d + all.length) % all.length; choose(n); all[n].focus(); } }; });
   tabs(box, pick); pick(5);                                                                       // opens on the hardest one: the payment that failed
@@ -348,13 +334,13 @@
   /* Virtual Office: the real office, loaded only when someone walks in */
   const office = window.__work = { current: () => null, covered: () => false, open: (k) => { out(); go('#' + (k || 'office'), true, false); }, repaint() {}, ready() {} };
   function walk(then) {
-    const inside = () => { html.classList.add('walk'); FIELD.pause('walk', true); if (gal) gal.stop(), gal = null; if (then) setTimeout(() => then(office.ctx), 250); };
+    const inside = () => { html.classList.add('walk'); TRAIL.fresh(); METAL.pause('walk', true); if (gal) gal.stop(), gal = null; if (then) setTimeout(() => then(office.ctx), 250); };
     if (office.ctx) return inside();
     const b = $('#walk'); b.disabled = true; b.textContent = 'Opening the office…';
     load('office.js', () => window.__officeLoaded).then(() => { window.__officeLoaded = true; const w = setInterval(() => { if (office.ctx) { clearInterval(w); b.disabled = false; b.textContent = 'Walk into the office'; setTimeout(inside, 300); } }, 60); })
       .catch(() => { b.disabled = false; b.textContent = 'The office did not load. Try again'; });
   }
-  function out() { html.classList.remove('walk'); FIELD.pause('walk', false); }
+  function out() { html.classList.remove('walk'); TRAIL.fresh(); METAL.pause('walk', false); }
   $('#leave').onclick = out;
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && html.classList.contains('walk')) out(); });
   const tiles = (id, list, f) => { $(id).innerHTML = list.map(([k, n]) => `<button type="button" data-k="${k}"><img loading="lazy" src="${img(`img/h-${k}.webp`)}" width="960" height="600" alt="">${n}</button>`).join(''); $$('button', $(id)).forEach((b) => b.onclick = () => walk((c) => f(c, b.dataset.k))); };
@@ -362,5 +348,5 @@
   $('#walk').onclick = () => walk();
   $('#toplanet').onclick = () => walk(() => { const s = $('.vo-root'); if (s && s.dataset.scene !== 'planet') { const b = $('#brandBtn'); b && b.click(); } });
 
-  go(location.hash, false, false); FIELD.start();
+  go(location.hash, false, false); METAL.start();
 })();
