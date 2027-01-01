@@ -27,7 +27,7 @@ svg.ar{width:.72em;height:.72em;fill:none;stroke:currentColor;stroke-width:1.5;s
 .bar{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;height:88px;padding:0 var(--pad);transition:height .4s var(--e)}
 .bar::before{content:"";position:absolute;z-index:-1;inset:0 var(--cut,var(--pad)) 0 0;background:var(--barbg);border-bottom:1px solid var(--line);opacity:0;transition:opacity .3s,background-color .7s ease}.bar.up{height:64px}.bar.up::before{opacity:1}   /* it ends where the glass begins (metal.js), so that it never cuts the glass */
 .bar a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;position:relative}
-.me svg{display:block;width:60px;height:auto;fill:currentColor}
+.me svg{display:block;height:28px;width:auto;fill:currentColor}
 .bar nav{display:flex;gap:clamp(20px,3.4vw,54px);font-size:clamp(16px,1.38vw,22px);letter-spacing:-.02em}
 /* under the mouse a hair of silver draws itself below the word, with the same trace of color as the metal */
 .bar nav a::after,.cue::after,.foot a::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:1.5px;background:var(--sheen);background-size:200% 100%;transform:scaleX(0);transform-origin:100% 0;transition:transform .5s var(--e)}
@@ -320,7 +320,7 @@ html.walk #leave{display:block}html.walk .bar{display:none}
 @media(max-width:760px){
   :root{--pad:20px;--big:20.6vw;--mid:10.4vw}
   body{font-size:16px}
-  .bar,.bar.up{height:60px}.bar::before{right:var(--cut,0)}.bar nav{gap:20px;font-size:16px}.me svg{width:50px}
+  .bar,.bar.up{height:60px}.bar::before{right:var(--cut,0)}.bar nav{gap:20px;font-size:16px}.me svg{height:25px}
   .tag,.cue,.kick,.stat,.next a>span{font-size:13.5px}
   /* the first screen: the name across the whole width, and the figure under it, cut by the window. The way on stands in a corner cut out of the picture */
   .hero{display:block;padding-top:80px}.who{position:relative;left:auto;right:auto;top:auto;transform:none;display:block;font-size:24.2vw;line-height:.8}.who .nm,.who .nm i{display:block;line-height:.74}
