@@ -261,7 +261,11 @@
   const img = (p) => (window.__IMG && window.__IMG[p]) || p;                                   // the one-file preview carries its pictures inside
   const load = (src, has) => has() ? Promise.resolve() : window.__INLINE && window.__INLINE[src] ? (window.__INLINE[src](), Promise.resolve()) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
   function enter(k) {
-    if (k === 'galaxy') { load('galaxy.js', () => window.makeGalaxy).then(() => { if (page === 'galaxy' && !gal) gal = window.makeGalaxy($('.page[data-page=galaxy] .live')); });
+    if (k === 'galaxy') { load('galaxy.js', () => window.makeGalaxy).then(() => {
+        if (page !== 'galaxy' || gal) return; const box = $('.page[data-page=galaxy] .live');
+        if (html.classList.contains('flat')) { box.classList.add('pic'); box.setAttribute('aria-label', 'A still picture of the Galaxy loop'); box.innerHTML = '<p>Still picture. The live version needs WebGL 2.</p>'; return; }
+        gal = window.makeGalaxy(box);
+      });
       galSeen = new IntersectionObserver(([q]) => METAL.pause('galaxy', q.intersectionRatio > .6), { threshold: [0, .6, 1] }); galSeen.observe($('.page[data-page=galaxy] .live')); }   // while the galaxy fills the window, the metal rests
     if (k === 'clarity' || k === 'nurses') look();
     if (k === 'nurses') { makeWallOnce(); calm ? wall.seek(8) : wall.seek(0);
@@ -355,5 +359,31 @@
   $('#walk').onclick = () => walk();
   $('#toplanet').onclick = () => walk(() => { const s = $('.vo-root'); if (s && s.dataset.scene !== 'planet') { const b = $('#brandBtn'); b && b.click(); } });
 
-  go(location.hash, false, false); METAL.start();
+  /* ---------- a browser without 3D shows a still picture of the metal instead: the one of the screen that is in view (see site.css) ---------- */
+  function stills() {
+    const names = [...new Set($$('[data-metal]').map((e) => e.dataset.metal))].filter((k) => k !== 'none'), box = document.createElement('div'), pic = {}; let now = null, wait = 0;
+    box.className = 'still'; box.setAttribute('aria-hidden', 'true'); for (const k of names) { pic[k] = box.appendChild(document.createElement('i')); pic[k].dataset.metal = k; } document.body.prepend(box);
+    const pick = () => {
+      wait = 0; if (METAL.phone()) { now = null; return; }      // there site.css shows them, and fitted() sets them right
+      const h = innerHeight, all = $$('.page.on [data-metal]'), at = (e) => e.getBoundingClientRect(); let i = 0;
+      if (page === 'home') all.forEach((e, n) => { if (at(e).top < h * .5) i = n; }); else i = at(all[0]).bottom > h * .8 ? 0 : at(all[1]).top < h * .6 ? 1 : -1;   // beside the text of a project there is none
+      const k = i < 0 ? '' : all[i].dataset.metal; if (k === now) return; now = k;
+      for (const n of names) pic[n].classList.toggle('on', n === k);
+      for (const e of [all[i], all[i + 1]]) if (e && pic[e.dataset.metal]) pic[e.dataset.metal].classList.add('got');   // this one and the one after it are fetched
+    };
+    // on a phone the metal ends where the words begin, however tall the phone: the picture is moved up under the edge of the window, or made a little larger
+    const fitted = () => {
+      if (!METAL.phone()) return; const W = html.clientWidth, H = innerHeight;
+      for (const e of $$('.page.on [data-metal]')) {
+        const r = parseFloat(getComputedStyle(e).getPropertyValue('--r')); if (!r) continue; const t = e.getBoundingClientRect().top, hero = e.matches('.hero');
+        const room = hero ? $('.tag', e).getBoundingClientRect().bottom - t : Math.min(...$$('.stat, .next a > span, h1, h2, .kick', e).map((x) => x.getBoundingClientRect().top)) - t, s = Math.max(W / 390, hero ? (H - room) / (844 - r) : room / r);
+        e.style.setProperty('--w', (390 * s).toFixed(1) + 'px auto'); e.style.setProperty('--y', (room - r * s).toFixed(1) + 'px');
+      }
+    };
+    const soon = () => { if (!wait) wait = requestAnimationFrame(pick); }, anew = () => { soon(); fitted(); };
+    addEventListener('scroll', soon, { passive: true }); for (const n of ['resize', 'load']) addEventListener(n, anew); document.fonts.ready.then(anew);
+    new MutationObserver(anew).observe(html, { attributes: true, attributeFilter: ['data-page'] }); pick(); fitted();
+  }
+
+  go(location.hash, false, false); METAL.start(); if (html.classList.contains('flat')) stills();
 })();

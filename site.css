@@ -367,7 +367,27 @@ html.walk #leave{display:block}html.walk .bar{display:none}
 @media(min-width:761px) and (max-width:860px){.body>.look{grid-template-columns:calc(var(--col)*7) minmax(0,1fr)}}
 
 /* no WebGL 2: a still picture stands in */
-html.flat #metal{display:none}html.flat .hero{background:url(img/metal.webp) 50% 50%/cover no-repeat}html.flat.dark .hero{background:none}
+/* without 3D (no WebGL 2) a still picture of the metal stands in for every screen. Nothing of this is fetched otherwise.
+   On a large screen the pictures are fixed in the window and fade into each other; on a phone each one stands over the words of its screen and moves with them.
+   --x: where the metal ends, in parts of the picture; that place keeps to the same part of any window. --r: the room over the words when the picture was taken, on a phone of 390 by 844 */
+html.flat #metal,.still{display:none}html.flat .still{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.live.pic{background:#050609 url(img/galaxy.webp) 50% 50%/cover no-repeat}.live.pic p{position:absolute;left:20px;right:20px;bottom:18px;font:400 13px/1.5 var(--mono);color:#c9ced8}
+.still i{position:absolute;inset:0;opacity:0;transition:opacity .8s var(--e)}.still i.got{background:var(--l) var(--x,50%) 50%/cover no-repeat}html.dark .still i.got{background-image:var(--d)}.still i.on{opacity:1}
+@media(max-aspect-ratio:3/2){.still::after{content:"";position:absolute;inset:0;opacity:.78;background:linear-gradient(var(--bg) 52px,transparent 112px),linear-gradient(0deg,var(--bg) 62px,transparent 118px)}}   /* in a narrow window the words of the bar and of the last line may stand on the metal */
+html.flat [data-metal=body]{--l:url(img/s-body-dl.webp);--d:url(img/s-body-dd.webp);--pl:url(img/s-body-pl.webp);--pd:url(img/s-body-pd.webp);--r:228}
+html.flat [data-metal=ring]{--l:url(img/s-ring-dl.webp);--d:url(img/s-ring-dd.webp);--pl:url(img/s-ring-pl.webp);--pd:url(img/s-ring-pd.webp);--x:41%;--r:287}
+html.flat [data-metal=swirl]{--l:url(img/s-swirl-dl.webp);--d:url(img/s-swirl-dd.webp);--pl:url(img/s-swirl-pl.webp);--pd:url(img/s-swirl-pd.webp);--x:42%;--r:345}
+html.flat [data-metal=wave]{--l:url(img/s-wave-dl.webp);--d:url(img/s-wave-dd.webp);--pl:url(img/s-wave-pl.webp);--pd:url(img/s-wave-pd.webp)}
+html.flat [data-metal=knot]{--l:url(img/s-knot-dl.webp);--d:url(img/s-knot-dd.webp);--pl:url(img/s-knot-pl.webp);--pd:url(img/s-knot-pd.webp);--x:51%;--r:477}
+html.flat [data-metal=loop]{--l:url(img/s-loop-dl.webp);--d:url(img/s-loop-dd.webp);--pl:url(img/s-loop-pl.webp);--pd:url(img/s-loop-pd.webp);--x:37%;--r:287}
+html.flat [data-metal=nurses]{--l:url(img/s-nurses-dl.webp);--d:url(img/s-nurses-dd.webp);--pl:url(img/s-nurses-pl.webp);--pd:url(img/s-nurses-pd.webp);--x:38%;--r:522}
+html.flat [data-metal=clarity]{--l:url(img/s-clarity-dl.webp);--d:url(img/s-clarity-dd.webp);--pl:url(img/s-clarity-pl.webp);--pd:url(img/s-clarity-pd.webp);--x:48%;--r:595}
+html.flat [data-metal=app]{--l:url(img/s-app-dl.webp);--d:url(img/s-app-dd.webp);--pl:url(img/s-app-pl.webp);--pd:url(img/s-app-pd.webp);--x:62%;--r:595}
+html.flat [data-metal=office]{--l:url(img/s-office-dl.webp);--d:url(img/s-office-dd.webp);--pl:url(img/s-office-pl.webp);--pd:url(img/s-office-pd.webp);--x:34%;--r:521}
+html.flat [data-metal=bed]{--l:url(img/s-bed-dl.webp);--d:url(img/s-bed-dd.webp);--pl:url(img/s-bed-pl.webp);--pd:url(img/s-bed-pd.webp);--x:30%;--r:521}
+html.flat [data-metal=galaxy]{--l:url(img/s-galaxy-dl.webp);--d:url(img/s-galaxy-dd.webp);--pl:url(img/s-galaxy-pl.webp);--pd:url(img/s-galaxy-pd.webp);--x:28%;--r:595}
+@media(max-width:760px){html.flat .still{display:none}html.flat [data-metal]:not([data-metal=none])::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:100%;height:100vh;height:100svh;pointer-events:none;background:var(--pl) 50% var(--y,0)/var(--w,cover) no-repeat}
+html.flat.dark [data-metal]:not([data-metal=none])::before{background-image:var(--pd)}html.flat [data-metal]:not(.hero)::before{-webkit-mask:linear-gradient(rgba(0,0,0,.28) 36px,#000 96px,#000 82%,transparent);mask:linear-gradient(rgba(0,0,0,.28) 36px,#000 96px,#000 82%,transparent)}html.flat .hero::before{-webkit-mask:linear-gradient(transparent,#000 64px);mask:linear-gradient(transparent,#000 64px)}}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
 
