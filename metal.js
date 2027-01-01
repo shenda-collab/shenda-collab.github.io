@@ -70,12 +70,12 @@ const METAL = (() => {
   }
 
   /* ---------- shaders ---------- */
-  const LIQ = `uniform float T,AMP,EDGE;
-  // the surface of the liquid. xyz is the slope, w the height. Slow swells, a finer set on top of them, and long folds with a fine ridge where the metal looks pulled tight
+  const LIQ = `uniform float T,AMP,EDGE,FINE;
+  // the surface of the liquid. xyz is the slope, w the height. Slow swells, a finer set on top of them, and long folds with a fine ridge where the metal looks pulled tight. FINE: how narrow that ridge is, the smaller the crisper
   void wave(inout vec4 s,vec3 p,vec3 k,vec3 q,float w,float a1,float t1,float t2){float a=dot(q,p)+t1,b=dot(k,p)+w*sin(a)+t2;s+=a1*vec4(cos(b)*(k+w*cos(a)*q),sin(b));}
   vec4 liquid(vec3 p,float t){vec4 s=vec4(0.);wave(s,p,vec3(1.1,3.4,1.7),vec3(-1.9,1.3,2.6),1.25,1.,t*.55,-t*.4);wave(s,p,vec3(4.3,-2.2,3.1),vec3(2.2,5.1,-1.4),.9,.34,-t*.5,t*.35);return s;}
-  vec4 fold(vec3 p,float t){vec3 k=vec3(3.1,2.3,-1.9),q=vec3(-1.7,3.6,2.1);float a=dot(q,p)+t*.3,b=dot(k,p)+1.5*sin(a)-t*.22,s=sin(b),c=cos(b),r=sqrt(s*s+.022);vec4 o=vec4(-s*c/r*(k+1.5*cos(a)*q),-r+.6);
-   k=vec3(8.2,1.5,5.1);q=vec3(1.6,2.7,-1.2);a=dot(q,p)-t*.26;b=dot(k,p)+1.3*sin(a)+t*.18;s=sin(b);c=cos(b);r=sqrt(s*s+.05);return o+.38*vec4(-s*c/r*(k+1.3*cos(a)*q),-r+.6);}
+  vec4 fold(vec3 p,float t){vec3 k=vec3(3.1,2.3,-1.9),q=vec3(-1.7,3.6,2.1);float a=dot(q,p)+t*.3,b=dot(k,p)+1.5*sin(a)-t*.22,s=sin(b),c=cos(b),r=sqrt(s*s+FINE);vec4 o=vec4(-s*c/r*(k+1.5*cos(a)*q),-r+.6);
+   k=vec3(8.2,1.5,5.1);q=vec3(1.6,2.7,-1.2);a=dot(q,p)-t*.26;b=dot(k,p)+1.3*sin(a)+t*.18;s=sin(b);c=cos(b);r=sqrt(s*s+FINE*2.3);return o+.38*vec4(-s*c/r*(k+1.3*cos(a)*q),-r+.6);}
   vec4 skin(vec3 p,float t){vec4 s=liquid(p,t)*AMP;if(EDGE>0.)s+=fold(p,t)*EDGE;return s;}`;
   const VS = `#version 300 es
   precision highp float;precision highp sampler2D;layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aQ;uniform sampler2D C;uniform vec4 PL,HIT;uniform vec4 SHAPE;uniform vec2 ASP,HW;uniform mat3 RT;${LIQ}
@@ -237,7 +237,7 @@ const METAL = (() => {
     const only = (w, h) => { if (o.clip) { const x = Math.floor(o.clip / W * w); gl.enable(gl.SCISSOR_TEST); gl.scissor(x, 0, w - x, h); } };
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb.M); gl.viewport(0, 0, cv.width, cv.height); only(cv.width, cv.height); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
     let t = prog.tube; gl.useProgram(t.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.C); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, 3, gl.RGBA, gl.FLOAT, D); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_CUBE_MAP, tex.E); gl.uniform1i(t.u.C, 0); gl.uniform1i(t.u.E, 1);
-    gl.uniform4f(t.u.PL, o.x * 2 - 1, 1 - o.y * 2, o.k, 0); gl.uniform2f(t.u.ASP, H / W, 1); gl.uniformMatrix3fv(t.u.RT, false, R); gl.uniform1f(t.u.T, o.t); gl.uniform1f(t.u.AMP, o.amp); gl.uniform1f(t.u.WOB, o.wob); { const h = o.hit, b = h ? h[0] * 4 : 0; gl.uniform4f(t.u.HIT, h ? SP[b] : 0, h ? SP[b + 1] : 0, h ? SP[b + 2] : 0, 3.6); gl.uniform2f(t.u.HW, h ? h[1] : 0, h ? h[2] : 0); } gl.uniform1f(t.u.EDGE, o.edge); gl.uniform4f(t.u.SHAPE, o.flat, o.twist, o.from || 0, o.sharp); gl.uniform1f(t.u.BODY, fig); gl.uniform3fv(t.u.BG, bg); gl.uniform1f(t.u.DARK, o.dark); gl.uniform2f(t.u.GRAIN, o.k * H * q / 2 / Math.max(1.5, 1.15 * q), o.grain == null ? .18 : o.grain); gl.uniform1f(t.u.FILM, .85); gl.uniform4fv(t.u.SP, SP);
+    gl.uniform4f(t.u.PL, o.x * 2 - 1, 1 - o.y * 2, o.k, 0); gl.uniform2f(t.u.ASP, H / W, 1); gl.uniformMatrix3fv(t.u.RT, false, R); gl.uniform1f(t.u.T, o.t); gl.uniform1f(t.u.AMP, o.amp); gl.uniform1f(t.u.WOB, o.wob); { const h = o.hit, b = h ? h[0] * 4 : 0; gl.uniform4f(t.u.HIT, h ? SP[b] : 0, h ? SP[b + 1] : 0, h ? SP[b + 2] : 0, 3.6); gl.uniform2f(t.u.HW, h ? h[1] : 0, h ? h[2] : 0); } gl.uniform1f(t.u.EDGE, o.edge); gl.uniform1f(t.u.FINE, o.fine); gl.uniform4f(t.u.SHAPE, o.flat, o.twist, o.from || 0, o.sharp); gl.uniform1f(t.u.BODY, fig); gl.uniform3fv(t.u.BG, bg); gl.uniform1f(t.u.DARK, o.dark); gl.uniform2f(t.u.GRAIN, o.k * H * q / 2 / Math.max(1.5, 1.15 * q), o.grain == null ? .18 : o.grain); gl.uniform1f(t.u.FILM, .85); gl.uniform4fv(t.u.SP, SP);
     if (fig) { gl.bindVertexArray(vao.body); gl.drawElements(gl.TRIANGLES, body.I.length, gl.UNSIGNED_SHORT, 0); gl.bindVertexArray(vao.tube); } else if (!o.empty) gl.drawElements(gl.TRIANGLES, (N - 1) * M * 6, gl.UNSIGNED_SHORT, 0); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb.M); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb.S); gl.blitFramebuffer(0, 0, cv.width, cv.height, 0, 0, cv.width, cv.height, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
     gl.activeTexture(gl.TEXTURE0); t = prog.half; gl.useProgram(t.p); gl.bindFramebuffer(gl.FRAMEBUFFER, fb.B); gl.viewport(0, 0, fb.bw, fb.bh); only(fb.bw, fb.bh); gl.bindTexture(gl.TEXTURE_2D, tex.S); gl.uniform1i(t.u.S, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindTexture(gl.TEXTURE_2D, tex.B); gl.generateMipmap(gl.TEXTURE_2D);
@@ -248,20 +248,20 @@ const METAL = (() => {
   /* ---------- one pose for every screen: the shape, where it stands and how it is turned, and the pane of glass in front of it.
      x, a and b are lines of the page's own grid (0 is the left margin, 12 the right one), so the edges of the glass stand exactly where the words begin.
      ea, eb and all say where the ribs are strong, bot where the words begin on a phone: the pane goes on to the bottom of the window, but its ribs are quieter from there. The second list holds what is different on a phone ---------- */
-  const BASE = { x: 9, y: .5, k: .9, rx: 0, ry: 0, rz: 0, a: 9, b: 13, ref: 0, ea: 1, eb: 0, all: 0, rib: 20, bend: 46, blur: 34, reach: 260, wob: .05, amp: .016, edge: .009, flat: .5, twist: .5, sharp: 2.4, bot: 1.4 };
+  const BASE = { x: 9, y: .5, k: .9, rx: 0, ry: 0, rz: 0, a: 9, b: 13, ref: 0, ea: 1, eb: 0, all: 0, rib: 20, bend: 46, blur: 34, reach: 260, wob: .05, amp: .02, edge: .027, fine: .008, flat: .5, twist: .5, sharp: 2.9, bot: 1.4 };
   const POSE = {   // all of them close, so that the metal runs out of the window
-    body: { x: 5.1, y: .575, k: 1.14, ry: -.32, a: -1, b: 5, ref: 1, ea: 0, eb: 1, amp: .015, edge: .016 },
+    body: { x: 5.1, y: .575, k: 1.14, ry: -.32, a: -1, b: 5, ref: 1, ea: 0, eb: 1, amp: .015, edge: .016, fine: .022, wob: .05, sharp: 2.4 },   // the figure keeps its own, calmer surface
     ring: { x: 12, y: .54, k: 2, rx: -.42, ry: .5, a: 9, rib: 34, bend: 84, blur: 40, reach: 330, twist: .5 },
     swirl: { x: -1.6, y: .5, k: 1.7, ry: .1, rz: .0, a: 3, b: 5, eb: 1, rib: 14, bend: 40, blur: 20, reach: 170 },
     wave: { x: 6, y: 1.02, k: 1, a: -1, b: 13, ea: 0, all: .4, rib: 48, bend: 130, blur: 60, reach: 400 },
     knot: { x: 11.8, y: .5, k: 1.8, rx: .2, ry: .35, a: 9, b: 11, eb: 1, rib: 26, bend: 60, blur: 26, reach: 200, twist: .5 },
     loop: { x: -2, y: .48, k: 1.7, rx: .5, ry: .35, rz: -.3, a: -1, b: 2, ref: 1, ea: 0, eb: 1, rib: 15, bend: 34, blur: 22, reach: 200, twist: .5 },
     none: { s: 'gone', x: -2, y: .48, k: 1.7, rx: .5, ry: .35, rz: -.3, a: 8, b: 13, all: .42, rib: 26, bend: 60, blur: 30, reach: 420, twist: .5, amp: 0 },   // the last screen: the metal wears thin where it is until nothing is left, only the glass stays
-    nurses: { x: 10.4, y: .5, k: 1.75, rx: .12, ry: .38, a: 9, rib: 24, bend: 60, blur: 32 },
+    nurses: { x: 10.4, y: .5, k: 1.75, rx: .12, ry: .38, a: 9, rib: 24, bend: 60, blur: 32, edge: .018 },
     clarity: { x: 10.3, y: .5, k: 1.65, rx: .1, ry: -.42, a: 9, rib: 16, bend: 40, blur: 28 },
     app: { x: 10, y: .72, k: 1.9, rx: .12, rz: -.42, ry: .3, a: 8, b: 9, eb: 1, rib: 14, bend: 30, blur: 18, reach: 140, flat: 0, twist: 0, sharp: 2.6 },
     office: { x: 11, y: .52, k: 1.8, rx: -.7, ry: .62, a: 9, rib: 36, bend: 90, blur: 36, reach: 340 },
-    bed: { x: 10.2, y: .56, k: 1.5, rx: .25, ry: .3, rz: .04, a: 9, rib: 20, bend: 52, blur: 30 },
+    bed: { x: 10.2, y: .56, k: 1.5, rx: .25, ry: .3, rz: .04, a: 9, rib: 20, bend: 52, blur: 30, edge: .015 },
     galaxy: { x: 10.4, y: .5, k: 1.9, rx: -.86, rz: .35, a: 9, rib: 28, bend: 70, blur: 34, reach: 300 }
   };
   /* a phone: the metal fills the window above the words and ends just over them. w is its size (window widths to a unit), foot how far under its middle it ends, head how far over its middle it begins */
@@ -279,7 +279,7 @@ const METAL = (() => {
   };
   const settle = (p, win) => { if (phone && p.w) { p.k = 2 * p.w * VW / HS; p.y = (p.head ? win + 18 + p.head * p.w * VW : win - 18 - p.foot * p.w * VW) / HS; if (!PHONE[p.s] || PHONE[p.s].bot == null) p.bot = p.head ? 1.4 : (win - 12) / HS; } return p; };   // win: from the top of the screen to its words
   /* beside the text of a project the pane is a narrow strip in the right margin, and the metal a thin stream behind it */
-  const beside = () => ({ x: phone ? 14.5 : 12 + pad / 2 / ((VW - 2 * pad) / 12), y: .5, k: 1, rx: 0, ry: 0, rz: 0, a: phone ? 14 : 12, b: phone ? 17 : 14, ref: 0, ea: 1, eb: 0, all: 0, rib: 8, bend: 5, blur: 4, reach: 260, wob: .1, amp: .004, edge: 0, flat: 0, twist: 0, sharp: 2.2, bot: 1.4 });
+  const beside = () => ({ x: phone ? 14.5 : 12 + pad / 2 / ((VW - 2 * pad) / 12), y: .5, k: 1, rx: 0, ry: 0, rz: 0, a: phone ? 14 : 12, b: phone ? 17 : 14, ref: 0, ea: 1, eb: 0, all: 0, rib: 8, bend: 5, blur: 4, reach: 260, wob: .1, amp: .004, edge: 0, fine: .022, flat: 0, twist: 0, sharp: 2.2, bot: 1.4 });
   const pose = (n) => { const p = { s: n, ...BASE, ...POSE[n], bare: n === 'none' }; if (n === 'body' && !figure) p.s = 'helix'; return phone ? Object.assign(p, PHONE['*'], p.ref ? { ref: 1 } : null, PHONE[n]) : p; };
   const open = (e, top) => { const w = e.querySelector('.tag') && e.classList.contains('hero') ? e.querySelector('.tag').getBoundingClientRect().bottom : Math.min(...[...e.querySelectorAll('.stat, .next a > span, h1, h2, .kick')].map((x) => x.getBoundingClientRect().top)); return w - top; };   // how much room there is over the words
   const NUM = Object.keys(BASE);

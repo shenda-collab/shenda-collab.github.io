@@ -34,14 +34,21 @@
 
   /* ---------- words come out of a blur, from the top down, as they scroll into view. Buttons and pictures do not move ---------- */
   const TEXT = '.who i, h2, .xl span, .hi-b > p, .five .col > p, .kick, .big li, .lede, .brief > div, .idx li, .ask li, .eng-r > div, .tag, .cue, .stat, .two p, .rules p, .st-l p, .pair-t p, .close-t p, .look-t p, figcaption:not(.views *), .facts > div, .note, .next a > span';
-  const reveal = (margin) => new IntersectionObserver((list, me) => {
-    const hits = list.filter((q) => q.isIntersecting).map((q) => q.target).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+  const reveal = (margin) => new IntersectionObserver((list) => appear(list.filter((q) => q.isIntersecting).map((q) => q.target)), { rootMargin: margin, threshold: .01 });
+  function appear(hits) {
+    hits = hits.filter((e) => e.classList.contains('veil')).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
     const top0 = hits.length ? hits[0].getBoundingClientRect().top : 0;
-    hits.forEach((e) => { me.unobserve(e); e.classList.remove('veil'); if (calm || !e.animate) return; const y = e.getBoundingClientRect().top - top0;
+    hits.forEach((e) => { for (const o of [first, seen, late]) o.unobserve(e); e.classList.remove('veil'); if (calm || !e.animate) return; const y = e.getBoundingClientRect().top - top0;
       e.animate([{ opacity: 0, filter: 'blur(16px)', transform: 'translateY(-18px)' }, { opacity: .75, filter: 'blur(5px)', transform: 'translateY(-4px)', offset: .5 }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 950, delay: 80 + Math.min(y, 600) * 1.6, fill: 'backwards', easing: 'cubic-bezier(.22,.8,.3,1)' }); });
-  }, { rootMargin: margin, threshold: .01 });
-  const seen = reveal('0px 0px -8% 0px'), first = reveal('0px');                                // the front page stops at each screen, so its words show as soon as they are in view, down to the bottom edge
-  function veil() { if (calm) return; for (const e of $$(`.page.on :is(${TEXT})`)) { e.classList.add('veil'); (page === 'home' || e.closest('.lead,.next') ? first : seen).observe(e); } }
+  }
+  const seen = reveal('0px 0px -8% 0px'), first = reveal('0px'), late = reveal('0px 0px -21% 0px');   // the front page stops at each screen, so its words show as soon as they are in view, down to the bottom edge
+  /* a phone does not stop at a screen. There the words wait until they are as far up as they are on a large screen when it stops, or else they would be over at the bottom edge, before anyone looks.
+     When the page comes to rest, all that is in view follows, from the top down */
+  let quiet = 0;
+  const atRest = () => { if (!calm && hand()) appear($$('.page.on .veil').filter((e) => { const b = e.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight * (scrollY + innerHeight > html.scrollHeight - 6 ? 1 : .955); })); };   // a line that only just shows at the edge waits, except at the end of the page
+  const settled = () => { clearTimeout(quiet); quiet = setTimeout(atRest, 240); };
+  addEventListener('scroll', settled, { passive: true });
+  function veil() { if (calm) return; for (const e of $$(`.page.on :is(${TEXT})`)) { e.classList.add('veil'); (e.closest('.hero,.lead') ? first : hand() ? late : page === 'home' || e.closest('.next') ? first : seen).observe(e); } settled(); }
 
   /* ---------- Selected work: six panels side by side, one open and five narrow. The page scrolls up and down past them as past any other screen; the panels are chosen left and right ----------
      pos is the place in the row that is open. The row is a ring: 0 is the first project, 5 the last, 6 the first again */
@@ -225,7 +232,7 @@
     function step(now) {
       raf = 0; const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60; last = now; if (!can()) return fresh();
       const y = Math.max(0, Math.min(scrollY, html.scrollHeight - innerHeight)); p += (y - p) * (1 - Math.exp(-dt / SLOW)); const d = y - p;
-      if (Math.abs(d) < .15) { p = y; last = 0; set(0); pass(); return; } set(LAG * Math.tanh(d / LAG)); pass(); raf = requestAnimationFrame(step);
+      if (Math.abs(d) < .15) { p = y; last = 0; set(0); pass(); atRest(); return; } set(LAG * Math.tanh(d / LAG)); pass(); raf = requestAnimationFrame(step);
     }
     function fresh() {   // another page, or another window: start from where it is
       cancelAnimationFrame(raf); raf = 0; last = 0; p = scrollY; if (el) el.style.transform = ''; for (const e of pins) e.style.transform = ''; off = 0; const ok = can(); el = ok ? $('.page.on') : null; pins = ok ? $$('.look-l', el) : []; if (ok) set(0);
