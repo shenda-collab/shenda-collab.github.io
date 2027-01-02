@@ -58,6 +58,20 @@ const METAL = (() => {
     }
     return CURL;
   }
+  /* a line of metal winds up into a shape that is closed: instead of the points, the direction and the length of every piece change, so the line bends evenly all the way and never folds over itself. The middle of the line becomes the foot of the shape */
+  const coil = {}, WIND = new Float32Array(N * 4);
+  function windUp(a, k, t) {
+    let B = coil[k]; if (!B) {
+      const s = made[k] || (made[k] = SHAPE[k]()), n = N - 1, r = new Float32Array(N * 4); let foot = 0; for (let i = 1; i < n; i++) if (s[i * 4 + 1] < s[foot * 4 + 1]) foot = i;
+      for (let i = 0; i < N; i++) { const j = ((i - (n >> 1) + foot) % n + n) % n; for (let c = 0; c < 4; c++) r[i * 4 + c] = s[j * 4 + c]; }
+      const g = new Float32Array(n), m = n >> 1; for (let i = 0; i < n; i++) g[i] = Math.atan2(r[i * 4 + 5] - r[i * 4 + 1], r[i * 4 + 4] - r[i * 4]); for (let i = m + 1; i < n; i++) g[i] -= TAU * Math.round((g[i] - g[i - 1]) / TAU); for (let i = m - 1; i >= 0; i--) g[i] -= TAU * Math.round((g[i] - g[i + 1]) / TAU); B = coil[k] = { r, g };
+    }
+    const { r, g } = B, o = WIND; let x = 0, y = 0, L = 0; const h = (N >> 1) * 4;
+    for (let i = 0; i < N; i++) { const c = i * 4; o[c] = x; o[c + 1] = y; if (i === N - 1) break; const ax = a[c + 4] - a[c], ay = a[c + 5] - a[c + 1], q = mix(Math.atan2(ay, ax), g[i], t), l = mix(Math.hypot(ax, ay), Math.hypot(r[c + 4] - r[c], r[c + 5] - r[c + 1]), t); x += l * Math.cos(q); y += l * Math.sin(q); L += l; }
+    const dx = mix(a[h], r[h], t) - o[h], dy = mix(a[h + 1], r[h + 1], t) - o[h + 1], ends = smooth(clamp(t / .12, 0, 1)) * (1 - smooth(clamp((t - .955) / .045, 0, 1)));
+    for (let i = 0; i < N; i++) { const c = i * 4, e = Math.min(i, N - 1 - i) / (N - 1) * L, R = mix(a[c + 3], r[c + 3], t); o[c] += dx; o[c + 1] += dy; o[c + 2] = mix(a[c + 2], r[c + 2], t); o[c + 3] = R * mix(1, Math.max(.03, tip(e / .46, 2)), ends); }
+    return o;
+  }
   const made = {}, buf = {};
   function shape(k, phase) {   // the helix, the short spring of the phone and the wave keep moving, so they are made again for every frame
     if (k !== 'helix' && k !== 'spring' && k !== 'wave' && k !== 'stream') return made[k] || (made[k] = SHAPE[k]());
@@ -66,7 +80,7 @@ const METAL = (() => {
       if (k === 'helix') { const y = u * 2.1, a = y / .97 * TAU + phase; o[c] = .455 * Math.cos(a) + .03 * Math.sin(a * .5 + phase); o[c + 1] = y; o[c + 2] = .455 * Math.sin(a); o[c + 3] = .19 + .018 * Math.sin(y * 3.1 + phase * .7); }
       else if (k === 'spring') { const v = U[i] * 2 - 1, y = v * .92, a = y / .86 * TAU + phase, d = (1 - Math.abs(v)) * 6.4, r = .19; o[c] = .5 * Math.cos(a); o[c + 1] = y; o[c + 2] = .5 * Math.sin(a); o[c + 3] = d < r ? r * Math.sqrt(Math.max(0, 1 - (1 - d / r) * (1 - d / r))) : r; }
       else if (k === 'stream') { const y = u * 4.2, e = 2 / HS, w = phone ? 1 : 1.9; o[c] = (2.6 * Math.sin(y * 3.1 - phase) + 1.4 * Math.sin(y * 7.3 + phase * .6)) * w * e; o[c + 1] = y; o[c + 2] = 3 * Math.cos(y * 3.1 - phase) * e; o[c + 3] = (2.1 + 1.25 * Math.sin(y * 8.2 + phase * 1.7) + .55 * Math.sin(y * 19 + phase * 2.3)) * w * e; }   // its size is in pixels, for the margin it runs in
-      else { const x = u * 3.4; o[c] = x; o[c + 1] = .3 * Math.sin(x * 1.9 + phase) + .1 * Math.sin(x * 3.3 - phase * .6); o[c + 2] = .34 * Math.cos(x * 1.9 + phase); o[c + 3] = .17 + .05 * Math.sin(x * 2.3 + phase * 1.4); } } return o;
+      else { const x = u * 3.4; o[c] = x; o[c + 1] = .17 * Math.sin(x * 1.9 + phase) + .06 * Math.sin(x * 3.3 - phase * .6); o[c + 2] = .3 * Math.cos(x * 1.9 + phase); o[c + 3] = .17 + .04 * Math.sin(x * 2.3 + phase * 1.4); } } return o;
   }
 
   /* ---------- shaders ---------- */
@@ -253,7 +267,7 @@ const METAL = (() => {
     body: { x: 5.1, y: .575, k: 1.14, ry: -.32, a: -1, b: 5, ref: 1, ea: 0, eb: 1, amp: .015, edge: .016, fine: .022, wob: .05, sharp: 2.4 },   // the figure keeps its own, calmer surface
     ring: { x: 12, y: .54, k: 2, rx: -.42, ry: .5, a: 9, rib: 34, bend: 84, blur: 40, reach: 330, twist: .5 },
     swirl: { x: -1.6, y: .5, k: 1.7, ry: .1, rz: .0, a: 3, b: 5, eb: 1, rib: 14, bend: 40, blur: 20, reach: 170 },
-    wave: { x: 6, y: 1.02, k: 1, a: -1, b: 13, ea: 0, all: .4, rib: 48, bend: 130, blur: 60, reach: 400 },
+    wave: { x: 6, y: .985, k: 1.7, a: 6, b: 8, eb: 1, rib: 20, bend: 50, blur: 24, reach: 220 },   // it flows along under the cards, from where the metal of the screen before was to where the next one will be, and the pane moves across with it
     knot: { x: 11.8, y: .5, k: 1.8, rx: .2, ry: .35, a: 9, b: 11, eb: 1, rib: 26, bend: 60, blur: 26, reach: 200, twist: .5 },
     loop: { x: -2, y: .48, k: 1.7, rx: .5, ry: .35, rz: -.3, a: -1, b: 2, ref: 1, ea: 0, eb: 1, rib: 15, bend: 34, blur: 22, reach: 200, twist: .5 },
     none: { s: 'gone', x: -2, y: .48, k: 1.7, rx: .5, ry: .35, rz: -.3, a: 8, b: 13, all: .42, rib: 26, bend: 60, blur: 30, reach: 420, twist: .5, amp: 0 },   // the last screen: the metal wears thin where it is until nothing is left, only the glass stays
@@ -270,7 +284,7 @@ const METAL = (() => {
     body: { x: 7.4, w: .84, head: .98, a: -3, b: 5 },
     ring: { x: 10.2, w: 1.02, foot: .76, a: 7, b: 14 },
     swirl: { x: 6, w: .62, foot: .62, rz: 1.25, ry: .5, a: 2, b: 5, rib: 10, bend: 22, blur: 12 },
-    wave: { x: 6, y: .98, k: .5, a: -3, b: 15, rib: 30, bend: 60, blur: 40, bot: 1.4 },
+    wave: { x: 6, y: .97, k: .74, a: 4, b: 8, rib: 12, bend: 28, blur: 16, bot: 1.4 },
     knot: { x: 11.4, w: 1, foot: .74, a: 6, b: 9 },
     loop: { x: .4, w: .92, foot: .62, a: -3, b: 4 },
     none: { x: .4, w: .92, foot: .62, a: 7, b: 14, bot: 1.4 },
@@ -290,7 +304,7 @@ const METAL = (() => {
   function scan() {   // the screens of this page that have metal in them
     const main = document.querySelector('.page.on'); if (!main) return; page = main.dataset.page;
     const S = main.offsetTop - main.getBoundingClientRect().top;   // how far the page is scrolled, without the little it trails behind on a phone
-    secs = [...main.querySelectorAll('[data-metal]')].map((e) => { const b = words(main, e); return { e, near: [...e.querySelectorAll('.xl, .lede, .stat, .next a > span')].slice(0, 3).map((w) => { const q = w.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(w); const z = rg.getBoundingClientRect(); return [(z.left + z.right) / 2, (q.top + q.bottom) / 2 + S, z.width / 2, q.height / 2]; }), note: (() => { const q = e.matches('.work') && e.querySelector('.note'), b = q && q.getBoundingClientRect(), t = b && (phone ? e.querySelector('.fw-ctl').getBoundingClientRect().top + 14 : b.top); return b && b.width ? [b.left + b.width / 2, (t + b.bottom) / 2 + S, b.width / 2, (b.bottom - t) / 2] : null; })(), win: phone ? e.dataset.metal === 'wave' ? HS * .5 : open(e, e.getBoundingClientRect().top) : 0, p: phone ? settle(pose(e.dataset.metal), open(e, e.getBoundingClientRect().top)) : pose(e.dataset.metal), top: e.getBoundingClientRect().top + S, h: e.offsetHeight, over: b && [b.left + b.width / 2, b.top + S + b.height / 2, b.width / 2, b.height / 2] }; }); ['.me', '.bar nav'].forEach((q, i) => { const e = document.querySelector(q), b = e && e.getBoundingClientRect(); if (b) OV.set([b.left + b.width / 2, 44, b.width / 2 - 4, 6], 8 + i * 4); }); dirty = true;
+    secs = [...main.querySelectorAll('[data-metal]')].map((e) => { const b = words(main, e); return { e, near: [...e.querySelectorAll('.xl, .lede, .stat, .next a > span')].slice(0, 3).map((w) => { const q = w.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(w); const z = rg.getBoundingClientRect(); return [(z.left + z.right) / 2, (q.top + q.bottom) / 2 + S, z.width / 2, q.height / 2]; }), note: (() => { const q = e.matches('.work') && e.querySelector('.note'), b = q && q.getBoundingClientRect(), t = b && b.top; return b && b.width ? [b.left + b.width / 2, (t + b.bottom) / 2 + S, b.width / 2, (b.bottom - t) / 2] : null; })(), win: phone ? e.dataset.metal === 'wave' ? HS * .5 : open(e, e.getBoundingClientRect().top) : 0, p: phone ? settle(pose(e.dataset.metal), open(e, e.getBoundingClientRect().top)) : pose(e.dataset.metal), top: e.getBoundingClientRect().top + S, h: e.offsetHeight, over: b && [b.left + b.width / 2, b.top + S + b.height / 2, b.width / 2, b.height / 2] }; }); ['.me', '.bar nav'].forEach((q, i) => { const e = document.querySelector(q), b = e && e.getBoundingClientRect(); if (b) OV.set([b.left + b.width / 2, 44, b.width / 2 - 4, 6], 8 + i * 4); }); dirty = true;
   }
   const box = (l, t, r, b) => ({ left: l, top: t, width: Math.max(0, r - l), height: Math.max(0, b - t) });
   function words(main, e) {   // the part of the page where words can lie on the metal
@@ -317,7 +331,7 @@ const METAL = (() => {
     let full = 1, lift = 0, wordsAt = 1e5;
     if (phone) {
       const room = (A, B) => {   // A is the screen at the top of the window, B the one that follows
-        const E = y - A.top, R = B ? B.top - y : 1e9, wa = A.win * .5, wb = B ? B.win * .8 : 1, grow = B && !B.p.bare ? 1 - smooth(clamp(R / wb, 0, 1)) : 0, keep = 1 - smooth(clamp(E / wa, 0, 1));
+        const E = y - A.top, R = B ? B.top - y : 1e9, low = A.p.s === 'wave', wa = low ? HS * .42 : A.win * .5, wb = !B ? 1 : B.p.s === 'wave' ? HS * .82 : B.win * .8, grow = B && !B.p.bare ? 1 - smooth(clamp(R / wb, 0, 1)) : 0, keep = 1 - smooth(clamp(low ? (E - HS * .3) / (HS * .34) : E / wa, 0, 1));   // the metal under the cards lies below the words, so it can stay until the next one comes
         full = Math.max(keep, grow); lift = keep > grow ? (A.p.s === 'wave' ? 0 : -.7 * Math.max(0, E)) : B && B.p.s !== 'wave' ? .5 * Math.min(R, wb) : 0; wordsAt = mix(A.win - E, B ? B.win + R : 0, grow); return B ? clamp((E - wa) / Math.max(1, B.top - A.top - wa - wb), 0, 1) : 0; };
       if (page !== 'home') { const A = secs[0], B = secs[secs.length - 1]; room(A, B); const E = y - A.top, R = B.top - y; s = lag = E < R ? 0 : secs.length - 1; out = smooth(clamp((Math.min(Math.max(0, E), Math.max(0, R)) - .22 * HS) / (.42 * HS), 0, 1)); }
       else { let k = 0; while (k < secs.length - 1 && y >= secs[k + 1].top) k++; if (k) s = k + room(secs[k], secs[k + 1]); else { s = clamp(y / secs[1].top, 0, 1); wordsAt = secs[1].top + secs[1].win - y; } }   // from the first screen to the second the figure melts, and nothing is in its way
@@ -339,6 +353,7 @@ const METAL = (() => {
     if (out) { const R = beside(); for (const n of NUM) o[n] = mix(o[n], R[n], out); }
     const ph = (k) => k === 'wave' ? T * .22 + cards * .9 : k === 'stream' ? y / VH * 2.6 : T * .2 + y / VH, man = A.s === 'body' ? 1 - Math.min(1, t / .5) : 0, a = A.s === 'body' ? COL : shape(A.s, ph(A.s)); let Q = a;
     if (A.s === 'body') { const w = smooth(clamp((t - .2) / .7, 0, 1)); Q = curl(w, 1 - man, smooth(clamp((t - .86) / .14, 0, 1))); o.from = ROLL * w; }   // the figure sinks into a column while the column begins to curl
+    else if (t > 0 && A.s === 'wave' && B.s === 'knot') Q = windUp(a, B.s, t);
     else if (t > 0) { const b = shape(B.s, ph(B.s)); for (let c = 0; c < N * 4; c++) P[c] = a[c] + (b[c] - a[c]) * t; Q = P; }
     if (out) {   // the stream runs the same way as the shape, top to top, so that the line unwinds instead of folding up
       const b = shape('stream', ph('stream')); let w = 0; for (let i = 0; i < N; i++) w += a[i * 4 + 1] * (i / (N - 1) - .5);
@@ -371,7 +386,7 @@ const METAL = (() => {
   const mouse = { x: -1e4, y: -1e4, on: false, down: false, at: 0, moved: 0, touch: false };
   // empty space: not on a control or picture, and for words only on the lines themselves, since a heading's box can stretch far past its letters
   const onLines = (el, x, y) => { const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), rg = document.createRange(); for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (!n.data.trim()) continue; rg.selectNodeContents(n); for (const b of rg.getClientRects()) if (x > b.left - 6 && x < b.right + 6 && y > b.top - 4 && y < b.bottom + 4) return true; } return false; };
-  const bare = (t, x, y) => { if (!t.closest) return true; if (t.closest('a,button,input,img,video,canvas:not(#metal),.live,.tv,.shot,.fan,[role=tablist],.vo-root,#leave')) return false; const w = t.closest('p,h1,h2,h3,dl,li,figcaption'); return !w || !onLines(w, x, y); };
+  const bare = (t, x, y) => { if (!t.closest) return true; if (t.closest('a,button,input,img,video,canvas:not(#metal),.live,.tv,.shot,.deck,.tip,[role=tablist],.vo-root,#leave')) return false; const w = t.closest('p,h1,h2,h3,dl,li,figcaption'); return !w || !onLines(w, x, y); };
   const HOLD = 1.5, ENOUGH = .7; let wound = 0;                                                   // the arc takes HOLD seconds and slows into its end; at ENOUGH of that time it already looks closed, so letting go counts from there
   const heldFor = () => (mouse.down ? (performance.now() - mouse.at) / 1000 : 0);
   function tighten(dt) { const h = clamp((heldFor() - .22) / HOLD, 0, 1); wound = mouse.down ? Math.max(wound, h) : Math.max(0, wound - dt * 1.6); const pr = mouse.down ? 1 - Math.pow(1 - wound, 3) : 0; arcs(pr); return wound; }

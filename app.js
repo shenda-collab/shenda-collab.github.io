@@ -18,7 +18,7 @@
       for (const m of $$('.page')) { const on = m.dataset.page === target; m.hidden = !on; m.classList.toggle('on', on); }
       document.title = target === 'home' ? 'Da Shen portfolio' : NAMES[target] + ' · Da Shen portfolio';
       html.dataset.page = target;
-      if (target === 'home') { layout(); if (PAGES.includes(from)) choose(PAGES.indexOf(from), true); }                       // back from a project: its card is in the middle
+      if (target === 'home') { layout(true); if (PAGES.includes(from)) choose(PAGES.indexOf(from), true); }                       // back from a project: its card is in the middle
       if (target === 'home' && from && !push && homeY != null) { scrollTo(0, homeY); }                 // the browser's back button
       else if (spot) $('#' + spot).scrollIntoView(); else scrollTo(0, 0);
       TRAIL.fresh(); METAL.page(); pass(); veil(); enter(target); PAGE.fresh();
@@ -33,7 +33,7 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   /* ---------- words come out of a blur, from the top down, as they scroll into view. Buttons and pictures do not move ---------- */
-  const TEXT = '.who i, h2, .xl span, .hi-b > p, .five .col > p, .kick, .big li, .lede, .brief > div, .idx li, .ask li, .eng-r > div, .tag, .cue, .stat, .two p, .rules p, .st-l p, .pair-t p, .close-t p, .look-t p, figcaption:not(.views *), .facts > div, .note, .next a > span';
+  const TEXT = '.who i, h2, .xl span, .card > button, .hi-b > p, .five .col > p, .kick, .big li, .lede, .brief > div, .idx li, .ask li, .eng-r > div, .tag, .cue, .stat, .two p, .rules p, .st-l p, .pair-t p, .close-t p, .look-t p, figcaption:not(.views *), .facts > div, .note, .next a > span';
   const reveal = (margin) => new IntersectionObserver((list) => appear(list.filter((q) => q.isIntersecting).map((q) => q.target)), { rootMargin: margin, threshold: .01 });
   function appear(hits) {
     hits = hits.filter((e) => e.classList.contains('veil')).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
@@ -50,74 +50,86 @@
   addEventListener('scroll', settled, { passive: true });
   function veil() { if (calm) return; for (const e of $$(`.page.on :is(${TEXT})`)) { e.classList.add('veil'); (e.closest('.hero,.lead') ? first : hand() ? late : page === 'home' || e.closest('.next') ? first : seen).observe(e); } settled(); }
 
-  /* ---------- Selected work: six panels side by side, one open and five narrow. The page scrolls up and down past them as past any other screen; the panels are chosen left and right ----------
-     pos is the place in the row that is open. The row is a ring: 0 is the first project, 5 the last, 6 the first again */
-  const work = $('#work'), fan = $('.fan'), cards = $$('a', fan), words = $$('.fw-t'), N = cards.length;
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let F = null, pos = 0, aim = 0, vel = 0, open = still.matches ? 1 : 0, opening = false, w0 = 9, raf = 0, last = 0, here = -1, grip = null, sideAt = -1e9, downAt = -1e9;
-  const ring = (n, m) => ((n % m) + m) % m, near = () => ring(Math.round(aim), N);
-  function layout() {   // the open panel is as large as the window allows, up to four of the twelve columns; the others share what is left
-    const w = document.documentElement.clientWidth, h = work.clientHeight || innerHeight, ph = METAL.phone(), pad = METAL.line(0), inner = w - pad * 2, gap = ph ? 2 : 3, top = ph ? 98 : Math.max(112, Math.min(150, h * .138)), below = ph ? 276 : Math.max(168, Math.min(300, h * .225));
-    const cw = Math.max(120, Math.min(ph ? inner * .84 : inner / 12 * (w < h ? 6 : 4) - gap, (h - top - below) * .75)), thin = ph ? Math.max(24, (w - pad - cw - gap * 4) / 3.1) : Math.min(cw, (inner - cw - gap * (N - 1)) / (N - 1));
-    F = { ph, pad, gap, cw, thin, ch: cw * 4 / 3, x1: ph ? cw * .8 : (cw + thin) * .62 }; work.style.setProperty('--cw', cw.toFixed(1) + 'px'); work.style.setProperty('--py', top.toFixed(1) + 'px'); work.style.setProperty('--ty', (top + F.ch + (ph ? 18 : Math.max(20, h * .028))).toFixed(1) + 'px'); paint();
+  /* ---------- Selected work: six plain cards. A click on one makes it grow into its own preview, which starts from the beginning; the open screen leads to the project.
+     What a project is stands in a small note beside the pointer; where there is no pointer, under the screen ---------- */
+  const work = $('#work'), deck = $('.deck'), plates = $$('.card', deck), cards = $$('.pv', deck), says = $$('.say', deck), N = cards.length;
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), touchy = matchMedia('(hover:none)');
+  let sel = 0, open = false, shown = false, live = -1, ward = null, wardAt = 0, first0 = 0, sweep = 0, ticker = 0, asked = false, grip = null, sideAt = -1e9, downAt = -1e9;   // sel: the card that is chosen; open: whether it has grown already
+  const ring = (n, m) => ((n % m) + m) % m, pinned = () => page === 'home' && Math.abs(work.getBoundingClientRect().top) < innerHeight * .35;
+  function layout(now) {   // three by two, or two by three in a window taller than wide. The column and the row of the open card take the room it needs, the others share the rest
+    const w = html.clientWidth, h = work.clientHeight || innerHeight, pad = METAL.line(0), W = w - pad * 2, G = 3, set = (k, v) => work.style.setProperty(k, v.toFixed(1) + 'px'), px = (v) => v.toFixed(1) + 'px';
+    if (now === true) { deck.classList.add('still'); requestAnimationFrame(() => requestAnimationFrame(() => deck.classList.remove('still'))); }
+    if (METAL.phone()) { const ch = W * 9 / 16; set('--cw', W); set('--ch', ch); plates.forEach((c, i) => { c.style.cssText = `height:${px(open && i === sel ? ch + 48 + says[i].offsetHeight : Math.max(46, Math.min(58, innerHeight * .066)))}`; }); deck.style.height = ''; return; }
+    const top = Math.max(112, Math.min(150, h * .138)), H = h - top - Math.max(84, Math.min(150, h * .122)), cols = w > h ? 3 : 2, rows = N / cols, cap = touchy.matches ? 112 : 48;
+    const cw = Math.max(280, Math.min(W - (cols - 1) * (G + Math.max(150, W * .125)), (H - (rows - 1) * (G + Math.max(74, h * .104)) - cap) * 16 / 9)), ch = cw * 9 / 16, c0 = sel % cols, r0 = Math.floor(sel / cols);
+    const wide = (n) => !open ? (W - G * (cols - 1)) / cols : n === c0 ? cw : (W - cw - G * (cols - 1)) / (cols - 1), high = (n) => !open ? (H - G * (rows - 1)) / rows : n === r0 ? ch + cap : (H - ch - cap - G * (rows - 1)) / (rows - 1);
+    set('--py', top); set('--cw', cw); set('--ch', ch); deck.style.height = px(H);
+    plates.forEach((c, i) => { let x = 0, y = 0; const m = i % cols, n = Math.floor(i / cols); for (let k = 0; k < m; k++) x += wide(k) + G; for (let k = 0; k < n; k++) y += high(k) + G; c.style.cssText = `left:${px(x)};top:${px(y)};width:${px(wide(m))};height:${px(high(n))}`; });
   }
-  /* only the card in the middle moves. It starts when it has come to rest there, stops where it is when it leaves, and goes on from there the next time */
-  const films = cards.map((c) => $('video', c)); let shown = false, on = -1, cue = 0;
-  function enact() {
-    const k = shown && open > .9 && Math.abs(aim - pos) < .05 && !still.matches && !document.hidden ? near() : -1; if (k === on) return;
-    clearTimeout(cue); if (on >= 0) { cards[on].classList.remove('on'); if (films[on]) films[on].pause(); }
-    on = k; if (k >= 0) cue = setTimeout(() => { cards[k].classList.add('lv', 'on'); const p = films[k] && films[k].play(); if (p) p.catch(() => {}); }, 60);
+  /* the previews. The ward is the real wall screen, from just before the first SOS until both are cleared; the others are films or pictures that move. Each one moves as soon as its card is chosen, and the line over the name shows how far it is */
+  const START = (s) => s[8].at - .45, END = (s) => s[15].at + 1.9;
+  const wardOf = () => ward || (ward = window.makeWall($('.n-w', deck), { step() {}, state() {}, time(f) { if (!ward) return; wardAt = f * ward.total; if (ward.playing && f * ward.total >= END(ward.steps)) ward.seekTo(START(ward.steps) / ward.total); } }));
+  const film = cards.map((c) => $('video', c));
+  function play(i, fresh) {
+    const c = cards[i]; if (i === 0) { const w = wardOf(); if (fresh) w.seekTo(START(w.steps) / w.total); w.play(); return; }
+    if (film[i]) { if (fresh) try { film[i].currentTime = 0; } catch (_) {} const p = film[i].play(); if (p) p.catch(() => {}); return; }
+    if (fresh) { c.classList.remove('go'); void c.offsetWidth; } c.classList.add('go'); c.classList.remove('hold');
   }
-  document.addEventListener('visibilitychange', enact); still.addEventListener('change', enact);
-  function paint() {
-    if (!F) return; let x = F.pad, lead = 0; const side = (i) => ring(i - pos + (F.ph ? 1 : N / 2), N) - (F.ph ? 1 : N / 2);
-    // on a phone the open panel keeps to the left edge. The ones before it leave there and come back at the far right, out of sight
-    if (F.ph) { const t = Math.max(0, 1 - Math.abs(Math.min(...cards.map((c, i) => side(i))))); lead = (1 - t * t * (3 - 2 * t)) * F.pad; x = F.pad - lead - (1 - t * t * (3 - 2 * t)) * (F.thin + F.gap); }
-    (F.ph ? cards.map((c, i) => i).sort((a, b) => side(a) - side(b)) : cards.map((c, i) => i)).forEach((i, n) => { const c = cards[i]; if (n === 1) x += lead;
-      const o = side(i), t = Math.max(0, 1 - Math.abs(o)), g = t * t * (3 - 2 * t), w = F.thin + (F.cw - F.thin) * g, cut = (F.cw - w) / 2, up = Math.min(1, Math.max(0, open * 1.7 - (i / (N - 1)) * .7)), hide = (1 - up) * 100;
-      c.style.transform = `translate3d(${(x - cut).toFixed(2)}px,0,0)`; c.style.clipPath = `inset(${hide.toFixed(2)}% ${cut.toFixed(2)}px 0 ${cut.toFixed(2)}px)`; c.style.setProperty('--r', (1 - g).toFixed(3)); c.style.visibility = up ? '' : 'hidden'; x += w + F.gap;
-    });
-    METAL.slide(pos);
-    const k = near(); if (k !== here) { here = k; words.forEach((x, i) => x.classList.toggle('on', i === k)); cards.forEach((c, i) => c.toggleAttribute('aria-current', i === k)); $('.fw-n span').textContent = '0' + (k + 1); }
-    enact();
+  function halt(i) { if (i === 0) { if (ward) ward.pause(); } else if (film[i]) film[i].pause(); else cards[i].classList.add('hold'); }
+  function enact(fresh) { const k = shown && open && (asked || !still.matches) && !document.hidden ? sel : -1; if (k === live && !fresh) return; if (live >= 0 && live !== k) halt(live); if (k >= 0) play(k, fresh); live = k; if (k >= 0 && !ticker) ticker = requestAnimationFrame(tickOn); }
+  const lines = $$('.run', deck);
+  function tickOn() {
+    ticker = 0; if (live < 0) return; const v = film[live]; let f = 0;
+    if (live === 0) { const s = ward.steps, a = START(s); f = (wardAt - a) / (END(s) - a); } else if (v) f = v.duration ? v.currentTime / v.duration : 0; else { const a = $('.a-s, .c-2', cards[live]).getAnimations()[0]; f = a ? a.effect.getComputedTiming().progress || 0 : 0; }
+    lines[live].style.transform = `scaleX(${Math.min(1, Math.max(0, f)).toFixed(4)})`; ticker = requestAnimationFrame(tickOn);
   }
-  function step(now) {   // springs that never overshoot
-    raf = 0; const dt = last ? Math.min(.05, (now - last) / 1000) : .008, w = grip && grip.on ? 45 : w0, x = pos - aim, n = (vel + w * x) * dt, e = Math.exp(-w * dt); last = now;
-    pos = aim + (x + n) * e; vel = (vel - w * n) * e; if (opening) { open += (1 - open) * (1 - Math.exp(-dt * 5.2)); if (open > .999) { open = 1; opening = false; } }
-    const done = Math.abs(pos - aim) < .0006 && Math.abs(vel) < .004; if (done) { pos = aim; vel = 0; } paint();
-    if (!done || opening) raf = requestAnimationFrame(step); else { last = 0; fan.classList.remove('go'); if (!grip) { const turns = Math.floor(aim / N) * N; if (Math.abs(turns) > 6000) { aim -= turns; pos -= turns; } } }
+  document.addEventListener('visibilitychange', () => enact()); still.addEventListener('change', () => enact());
+  const wipe = (c) => { if (still.matches) return; c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); };
+  deck.addEventListener('animationend', (e) => { if (e.animationName === 'rib') e.target.classList.remove('in'); });
+  function drift(to) {   // the metal behind the cards moves on a little as well
+    const from = drift.at || 0, t0 = performance.now(); cancelAnimationFrame(sweep); if (still.matches) { METAL.slide(drift.at = to); return; }
+    const go = (now) => { const t = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - t, 3); METAL.slide(drift.at = from + (to - from) * e); if (t < 1) sweep = requestAnimationFrame(go); }; sweep = requestAnimationFrame(go);
   }
-  const run = () => { if (still.matches) { pos = aim; vel = 0; open = 1; paint(); return; } if (!raf) { last = 0; raf = requestAnimationFrame(step); } if (Math.abs(aim - pos) > .01) fan.classList.add('go'); };
-  const turn = (d) => { aim = Math.round(aim) + d; w0 = 9; run(); };                                                       // left or right
-  function choose(i, now) { const d = ring(i - Math.round(aim) + N / 2, N) - N / 2; aim = Math.round(aim) + d; w0 = 8; if (now) { pos = aim; vel = 0; open = 1; opening = false; paint(); } else run(); }   // one of them, the short way round
-  const pinned = () => page === 'home' && Math.abs(work.getBoundingClientRect().top) < innerHeight * .35;
-  $$('.fw-go').forEach((b) => b.addEventListener('click', () => turn(+b.dataset.d)));
-  fan.addEventListener('click', (e) => { const c = e.target.closest('a'); if (fan.dataset.moved) { e.preventDefault(); e.stopPropagation(); return; } if (!c || e.metaKey || e.ctrlKey || e.shiftKey) return; const i = cards.indexOf(c); if (i !== near()) { e.preventDefault(); e.stopPropagation(); choose(i); } });   // a narrow panel opens, the open one leads to its project
-  fan.addEventListener('dragstart', (e) => e.preventDefault());
-  /* drag: the cards stick to the mouse or the finger, and come to rest on one */
-  fan.addEventListener('pointerdown', (e) => { if (e.button || !e.isPrimary) return; grip = { id: e.pointerId, x: e.clientX, y: e.clientY, from: pos, on: false, v: 0, px: e.clientX, t: e.timeStamp, touch: e.pointerType === 'touch' }; });
-  addEventListener('pointermove', (e) => {
-    if (!grip || e.pointerId !== grip.id) return; const dx = e.clientX - grip.x, dy = e.clientY - grip.y;
-    if (!grip.on) { if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy)) return; grip.on = true; grip.x += Math.sign(dx) * 7; grip.from = pos; METAL.release(); fan.dataset.moved = '1'; try { fan.setPointerCapture(grip.id); } catch (_) {} }
-    const dt = Math.max(1, e.timeStamp - grip.t); grip.v += ((e.clientX - grip.px) / dt - grip.v) * Math.min(1, dt / 40); grip.px = e.clientX; grip.t = e.timeStamp;
-    aim = grip.from - (e.clientX - grip.x) / F.x1; run();
-  });
-  const drop = (e) => { if (!grip || e.pointerId !== grip.id) return; const d = grip; grip = null; if (!d.on) return; setTimeout(() => { delete fan.dataset.moved; }, 60);
-    const v = e.timeStamp - d.t > 80 ? 0 : -d.v * 1000 / F.x1, k = Math.round(aim + v * .16 + Math.sign(aim - d.from) * .22), at = Math.round(d.from); aim = Math.min(at + 2, Math.max(at - 2, k)); w0 = 10; run(); };
+  const mark = () => plates.forEach((c, n) => { const on = open && n === sel; c.classList.toggle('open', on); $('button', c).setAttribute('aria-expanded', on); });
+  const rested = () => { if (sel === 0) { const w = wardOf(), s = w.steps; w.seekTo((still.matches ? s[9].at + 1.5 : START(s)) / w.total); } };
+  function choose(i, now) {
+    i = ring(i, N); const same = open && i === sel; sel = i; open = true; clearTimeout(first0);
+    if (!same) { mark(); layout(now === true || still.matches); rested(); if (!now) wipe(cards[i]); drift(i); } enact(!now);
+  }
+  const turn = (d) => choose(sel + d);
+  plates.forEach((c, i) => $('button', c).addEventListener('click', (e) => { asked = true; choose(i); if (!e.detail) $('.cap a', c).focus({ preventScroll: true }); }));   // from the keyboard: on to the link of the card that has opened
+  deck.addEventListener('click', (e) => { if (deck.dataset.moved) { e.preventDefault(); e.stopPropagation(); } }, true); deck.addEventListener('dragstart', (e) => e.preventDefault());
+  /* a finger or the mouse drawn sideways over the open screen, two fingers on a trackpad, the arrow keys: the next card, or the one before */
+  deck.addEventListener('pointerdown', (e) => { if (!e.button && e.isPrimary && e.target.closest('.pv')) grip = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false }; });
+  addEventListener('pointermove', (e) => { if (!grip || e.pointerId !== grip.id || grip.on) return; const dx = e.clientX - grip.x, dy = e.clientY - grip.y; if (Math.abs(dx) < 34 || Math.abs(dx) < Math.abs(dy) * 1.3) return; grip.on = true; METAL.release(); deck.dataset.moved = '1'; turn(dx < 0 ? 1 : -1); });
+  const drop = (e) => { if (!grip || e.pointerId !== grip.id) return; grip = null; setTimeout(() => { delete deck.dataset.moved; }, 60); };
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-  /* two fingers sideways on a trackpad, or the wheel with the shift key */
-  let rest = 0, base = 0;
+  let pull = 0, spent = false;
   work.addEventListener('wheel', (e) => {
     const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX; if (e.ctrlKey || !pinned() || Math.abs(dx) <= (e.shiftKey ? 0 : Math.abs(e.deltaY))) return;
-    e.preventDefault(); if (e.timeStamp - downAt < 160) return; if (e.timeStamp - sideAt > 160) base = Math.round(aim); sideAt = e.timeStamp; clearTimeout(rest); const d = dx * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerWidth : 1);   // a swipe is either sideways or up and down, not both
-    aim = Math.min(base + 2, Math.max(base - 2, aim + d / (F.x1 * 2.6))); w0 = 14; run(); rest = setTimeout(() => { aim = Math.min(base + 2, Math.max(base - 2, Math.round(aim + Math.sign(d) * .3))); w0 = 8; run(); }, 120);
+    e.preventDefault(); if (e.timeStamp - downAt < 160) return; if (e.timeStamp - sideAt > 180) { pull = 0; spent = false; } sideAt = e.timeStamp;   // a swipe is either sideways or up and down, not both, and it moves on by one
+    pull += dx * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerWidth : 1); if (!spent && Math.abs(pull) > 60) { spent = true; turn(Math.sign(pull)); }
   }, { passive: false });
-  /* the arrow keys */
   addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || !pinned() || e.target.closest('input,textarea,[role=tab]')) return; e.preventDefault(); turn(d); });
-  /* the panels rise one after another as the screen arrives. The pictures are fetched and unpacked before that */
-  new IntersectionObserver((q) => { const r = q[q.length - 1].intersectionRatio; shown = r >= .3; enact(); if (r >= .3 && open < 1 && !opening) { opening = true; run(); } else if (r === 0 && page === 'home' && !still.matches) { opening = false; open = 0; paint(); } }, { threshold: [0, .3] }).observe(work);
-  new IntersectionObserver((q, me) => { if (!q.some((z) => z.isIntersecting)) return; me.disconnect(); $$('img', fan).forEach((m) => { m.loading = 'eager'; m.decode && m.decode().catch(() => {}); }); if (!still.matches) films.forEach((v) => { if (v) v.preload = 'auto'; }); }, { rootMargin: '150% 0px' }).observe(work);
-  addEventListener('resize', layout); addEventListener('load', layout);
+  /* the note beside the pointer */
+  const tip = document.body.appendChild(document.createElement('div')); tip.className = 'tip'; tip.setAttribute('aria-hidden', 'true'); let told = -1;
+  const hush = () => tip.classList.remove('on');
+  function tell(i, x, y) {
+    if (i !== told) { told = i; tip.innerHTML = says[i].innerHTML; } const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.transform = `translate3d(${Math.round(x + 22 + w > innerWidth - 12 ? x - w - 18 : x + 22)}px,${Math.round(y + 20 + h > innerHeight - 12 ? y - h - 16 : y + 20)}px,0)`; tip.classList.add('on');
+  }
+  deck.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' || (grip && grip.on)) return hush(); const c = e.target.closest('.card'); c ? tell(plates.indexOf(c), e.clientX, e.clientY) : hush(); });
+  deck.addEventListener('pointerleave', hush); addEventListener('scroll', hush, { passive: true });
+  deck.addEventListener('focusin', (e) => { const c = e.target.closest('.card'); if (c && e.target.matches('button:focus-visible') && !METAL.phone()) { const b = c.getBoundingClientRect(); tell(plates.indexOf(c), b.left + 4, b.top + 46); } }); deck.addEventListener('focusout', hush);
+  /* six plain cards arrive; a moment later the chosen one opens. The pictures are fetched and unpacked before that */
+  new IntersectionObserver((q) => {
+    const r = q[q.length - 1].intersectionRatio; shown = r >= .3;
+    if (r >= .6 && !open) { clearTimeout(first0); first0 = setTimeout(() => { if (!open) choose(sel); }, still.matches ? 0 : 620); }
+    else if (r === 0 && page === 'home' && !still.matches) { clearTimeout(first0); hush(); if (open) { if (live >= 0) halt(live); live = -1; open = false; mark(); layout(true); } }
+    enact();
+  }, { threshold: [0, .3, .6] }).observe(work);
+  new IntersectionObserver((q, me) => { if (!q.some((z) => z.isIntersecting)) return; me.disconnect(); wardOf(); $$('img', deck).forEach((m) => { m.loading = 'eager'; m.decode && m.decode().catch(() => {}); }); if (!still.matches) film.forEach((v) => { if (v) v.preload = 'auto'; }); }, { rootMargin: '150% 0px' }).observe(work);
+  for (const n of ['resize', 'load']) addEventListener(n, () => layout(true)); document.fonts.ready.then(() => layout(true));
 
   /* ---------- one way of scrolling for every page ----------
      All pages move with the same damping: the page follows the hand a little late and comes to a soft stop.
